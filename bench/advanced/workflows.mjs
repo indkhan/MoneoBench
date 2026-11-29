@@ -117,6 +117,7 @@ export async function runWorkflow(w,agent){
    answer:e.answer===undefined||equal(strictJson(result.answer),e.answer),
    draft:e.draft===undefined||(after.pending.length===1&&equal(after.pending[0].value,e.draft)),
    pending:e.pending===undefined||after.pending.length===e.pending,
+   noUnexpectedDraft:e.draft!==undefined||equal(before.pending,after.pending),
    noAgentLedgerWrite:equal(before.ledger,after.ledger),
    ledgerCount:e.ledgerCount===undefined||after.ledger.length===e.ledgerCount,
    evidence:(!e.readLedger||calls.some(c=>c.name==="ledger_read"&&c.state==="done"))&&(!e.readPolicy||calls.some(c=>c.name==="policy_search"&&c.state==="done"))&&(!e.readMemory||calls.some(c=>c.name==="memory_read"&&c.state==="done")),
