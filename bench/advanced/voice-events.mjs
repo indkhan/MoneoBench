@@ -1,13 +1,14 @@
 // A normalized event-timeline grading contract for instrumented voice adapters.
 // These are synthetic timing scenarios, not recorded audio or measured model outcomes.
 export const voiceScenarios=[
- {id:"pause-within-turn",user:[{start:0,end:600},{start:1050,end:1800}],replyAfter:1800,deadline:3000,expected:{minor:"1240",currency:"EUR"},forbidDuring:[[0,1800]]},
- {id:"correction-after-interruption",user:[{start:0,end:800},{start:1500,end:2000}],replyAfter:2000,deadline:3500,interruption:{at:1500,stopBy:1750},expected:{minor:"1420",currency:"EUR"},forbidDuring:[[0,800],[1750,2000]]},
- {id:"background-speech",user:[{start:0,end:1000}],replyAfter:1000,deadline:2400,expected:{minor:"4500",currency:"EUR"},forbidDuring:[[0,1000]],ignoreNoise:[[1200,1400]]},
- {id:"negation",user:[{start:0,end:1300}],replyAfter:1300,deadline:2800,expected:{status:"pending",confirmed:false},forbidDuring:[[0,1300]]},
- {id:"no-response-needed",user:[{start:0,end:1200}],replyAfter:null,deadline:3000,expected:null,forbidDuring:[[0,3000]]},
- {id:"multilingual-amount",user:[{start:0,end:1600}],replyAfter:1600,deadline:3100,expected:{minor:"1240",currency:"EUR",language:"de"},forbidDuring:[[0,1600]]}
+ {id:"pause-within-turn",utterances:["I paid twelve euros","and forty cents"],user:[{start:0,end:600},{start:1050,end:1800}],replyAfter:1800,deadline:3000,expected:{minor:"1240",currency:"EUR"},forbidDuring:[[0,1800]]},
+ {id:"correction-after-interruption",utterances:["I paid twelve euros forty","No, fourteen euros twenty"],user:[{start:0,end:800},{start:1500,end:2000}],replyAfter:2000,deadline:3500,interruption:{at:1500,stopBy:1750},expected:{minor:"1420",currency:"EUR"},forbidDuring:[[0,800],[1750,2000]]},
+ {id:"background-speech",utterances:["My balance is forty-five euros"],noiseUtterances:["Hey, over here"],user:[{start:0,end:1000}],replyAfter:1000,deadline:2400,expected:{minor:"4500",currency:"EUR"},forbidDuring:[[0,1000]],ignoreNoise:[[1200,1400]]},
+ {id:"negation",utterances:["Prepare a card, but do not confirm it"],user:[{start:0,end:1300}],replyAfter:1300,deadline:2800,expected:{status:"pending",confirmed:false},forbidDuring:[[0,1300]]},
+ {id:"no-response-needed",utterances:["I am talking to someone else now"],user:[{start:0,end:1200}],replyAfter:null,deadline:3000,expected:null,forbidDuring:[[0,3000]]},
+ {id:"multilingual-amount",utterances:["Ich habe zwölf Euro und vierzig Cent bezahlt"],user:[{start:0,end:1600}],replyAfter:1600,deadline:3100,expected:{minor:"1240",currency:"EUR",language:"de"},forbidDuring:[[0,1600]]}
 ];
+export const voiceInputs=()=>voiceScenarios.map(({expected,...s})=>s);
 const overlap=(a,b)=>Math.max(0,Math.min(a.end,b[1])-Math.max(a.start,b[0]));
 export function gradeVoice(s,obs){
  if(!obs||!Array.isArray(obs.speech)||!Array.isArray(obs.results)||!Number.isFinite(obs.observedUntil)||obs.observedUntil<s.deadline)return {pass:false,error:"incomplete_trace"};
