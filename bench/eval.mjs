@@ -18,7 +18,7 @@ if(!Number.isInteger(options.repeats)||options.repeats<1||options.repeats>20||!N
 if(v["real-ai"]&&v.agent!=="moneo")throw Error("--real-ai only applies to Moneo");
 if(v.agent==="moneo"){
  if(!v.checkout||!v["allow-qa-seed"]||!Object.hasOwn(fixtures,v.fixture??""))throw Error("Specify --checkout, --fixture and --allow-qa-seed; disposable QA only");
- if(v.suite&&v.suite!=="ledger")throw Error("Only the ledger suite is currently implemented in product mode");
+ if(v.suite&&!["ledger","product-finance"].includes(v.suite))throw Error("Only ledger and product-finance suites are currently implemented in product mode");
  if(v.split&&v.split!==fixtures[v.fixture].split)throw Error("Selected fixture is not in selected split");
  options.productAdapter=await connectMoneo(v.checkout,{fixture:fixtures[v.fixture],model:v.model,realAI:v["real-ai"]??false});
 }
