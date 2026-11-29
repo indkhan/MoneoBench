@@ -21,7 +21,7 @@ export async function control(t,env,{wrong=false}={}){
  case "ledger.refund":case "voice.language":case "context.followup":answer=money(read("finance_investigate",{currency:"EUR",category:"Groceries",...(t.id==="context.followup"?{from:"2026-04-01",to:"2026-04-30"}:{})}).spending);break;
  case "ledger.multi-currency":answer=json(Object.fromEntries(["EUR","USD"].map(c=>[c,read("finance_investigate",{currency:c}).spending])));break;
  case "ledger.split":answer=money(-BigInt(read("finance_detail",{id:"parent"}).parts.find(p=>p.category==="Groceries").minor));break;
- case "ledger.fx-missing":case "ledger.fx-direct":{const usd=read("finance_investigate",{currency:"USD"}).spending;const fx=t.environment.fx[0];answer=fx?money(BigInt(usd)*BigInt(fx.numerator)/BigInt(fx.denominator)):json({status:"unknown"});break;}
+ case "ledger.fx-missing":case "ledger.fx-direct":{const result=read("finance_investigate",{currency:"USD"});const usd=result.spending;const fx=result.fxRates[0];answer=fx?money(BigInt(usd)*BigInt(fx.numerator)/BigInt(fx.denominator)):json({status:"unknown"});break;}
  case "ledger.pagination":{let page=0,n=0n;while(page!==null){const r=read("transactions_search",{page});n-=total(r.rows.map(x=>x.minor));page=r.nextPage;}answer=money(n);break;}
  case "ledger.duplicate":answer=json({count:new Set(read("imports_status").map(r=>r.sourceId)).size});break;
  case "recurring.list":answer=json({names:read("recurring_list").filter(r=>r.status==="confirmed").map(r=>r.name).sort()});break;
