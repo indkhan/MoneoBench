@@ -26,3 +26,28 @@ jobs:
           set -e
           test "$status" -eq 1
           node -e "const r=require('./results/wrong.json'); if(r.passRate!==0 || !r.complete) process.exit(1)"
+      - name: Expanded deterministic and component tests
+        run: node --test bench/sim/suite.test.mjs
+      - name: Export dataset and run expanded oracle
+        run: |
+          node bench/export-dataset.mjs
+          node bench/components/eval.mjs export
+          node bench/eval.mjs --agent oracle --repeats 2 --output results/expanded-oracle.json
+      - name: Reject expanded negative controls
+        run: |
+          set +e
+          node bench/eval.mjs --agent wrong --output results/expanded-wrong.json
+          status=$?
+          set -e
+          test "$status" -eq 1
+          node -e "const r=require('./results/expanded-wrong.json'); if(r.metrics.passRate!==0 || !r.metrics.complete) process.exit(1)"
+      - name: Exercise external-agent protocol and paired discovery experiment
+        run: |
+          node bench/eval.mjs --agent external --command node --arg bench/sim/example-agent.mjs --suite ledger --fixture student --output results/external-all.json
+          node bench/eval.mjs --agent external --command node --arg bench/sim/example-agent.mjs --suite ledger --fixture student --exposure discover --output results/external-discover.json
+          node bench/sim/compare.mjs results/external-all.json results/external-discover.json results/discovery-comparison.json
+      - name: Upload synthetic datasets and control reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-datasets-and-control-results
+          path: results/
