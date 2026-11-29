@@ -6,6 +6,6 @@ export function select({suite,split,fixture,product=false}={}) {
   return tasks.filter(t=>(!suite||t.suite===suite)&&(!split||t.split===split)&&(!fixture||t.fixture===fixture)&&(!product||t.product));
 }
 export function publicTask(t) {
-  const {expected,expectedRoute,query,requiredTools,environment,...publicFields}=t;
+  const {expected,expectedRoute,query,requiredTools,environment,productMetric,...publicFields}=t;
   return publicFields;
 }
