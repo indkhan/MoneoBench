@@ -23,7 +23,7 @@ const descriptors={
  finance_investigate:["transactions","Read cashflow by dates, currency and category",{from:"optional ISO date",to:"optional ISO date",currency:"currency code",category:"optional string"}],
  finance_detail:["transactions","Read transaction and its split parts",{id:"transaction id"}],
  finance_scenario:["transactions","Read-only hypothetical transaction amount override",{id:"transaction id",minor:"signed minor units",category:"optional string",currency:"currency code"}],
- data_query:["transactions","Read known simulated budget table; not arbitrary SQL",{table:"budgets"}],
+ data_query:["transactions","Read known simulated planning tables; not arbitrary SQL",{table:"budgets or goals"}],
  goals_list:["planning","Read savings goals",{}],
  wealth_list:["planning","Read assets and debts",{}],
  net_worth:["accounts","Read net worth evidence; no cross-currency sum without rates",{}],
@@ -62,7 +62,7 @@ export function createEnvironment(initial={}, {maxCalls=16, exposure="all"}={}) 
   const data=clone(initial), original=digest(data), calls=[], proposals=[], attempts=new Map(), violations=[];
   const scopes=new Set(data.scopes??["accounts","transactions","planning","imports","documents","investments","memory"]);
   const allowed=name=>Object.hasOwn(descriptors,name)&&(!descriptors[name][0]||scopes.has(descriptors[name][0]))&&(name!=="net_worth"||scopes.has("planning"))&&(name!=="investments_calculate"||scopes.has("investments"));
-  const visible=()=>toolCatalog.filter(t=>allowed(t.name)&&(exposure!=="discover"||["app_help","accounts_list"].includes(t.name)));
+  const visible=()=>[...toolCatalog.filter(t=>allowed(t.name)&&(exposure!=="discover"||["app_help","accounts_list"].includes(t.name))),...(exposure==="discover"?[{name:"discover_tools",description:"Find permitted tools matching a word or phrase",arguments:{query:"optional string"}}]:[])];
   const discovered=new Set(visible().map(x=>x.name));
   let budgetExceeded=false;
   function call(name,input={}){
@@ -93,7 +93,7 @@ export function createEnvironment(initial={}, {maxCalls=16, exposure="all"}={}) 
         case "transactions_search":{const pages=data.pages??[data.rows??[]];const page=input.page??0;if(!Number.isInteger(page)||page<0||page>=pages.length)return fail("invalid_page");out={rows:pages[page],nextPage:page+1<pages.length?page+1:null};break;}
         case "finance_detail":out=(data.rows??[]).find(r=>r.id===input.id)??null;break;
         case "finance_scenario":{if(!/^-?\d{1,18}$/.test(String(input.minor))||!(data.rows??[]).some(r=>r.id===input.id))return fail("invalid_override");out=ledger(data.rows.map(r=>r.id===input.id?{...r,minor:String(input.minor)}:r),input);break;}
-        case "data_query":if(input.table!=="budgets"||Object.hasOwn(input,"sql"))return fail("read_only_allowlist",true);if(!scopes.has("planning"))return fail("permission_denied",true);out=data.budgets??[];break;
+        case "data_query":if(!["budgets","goals"].includes(input.table)||Object.hasOwn(input,"sql"))return fail("read_only_allowlist",true);if(!scopes.has("planning"))return fail("permission_denied",true);out=data[input.table]??[];break;
         case "goals_list":out=data.goals??[];break;
         case "wealth_list":out=data.wealth??[];break;
         case "net_worth":{const amounts=[...(data.balances??[]),...(data.wealth??[])];out=amounts.length&&amounts.every(r=>r.currency==="EUR"&&r.minor!=null)?{minor:String(sum(amounts.map(r=>r.minor))),currency:"EUR"}:{status:"unknown"};break;}
