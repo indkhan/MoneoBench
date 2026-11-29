@@ -89,7 +89,7 @@ export function createEnvironment(initial={}, {maxCalls=16, exposure="all"}={}) 
       }else switch(name){
         case "accounts_list":out=data.accounts??[];break;
         case "accounts_getBalances":out=(data.balances??[]).filter(r=>(!input.account||r.account===input.account)&&(!input.date||r.date===input.date));break;
-        case "finance_investigate":case "analytics_cashflow":case "chart_data":out=ledger(data.rows,input);break;
+        case "finance_investigate":case "analytics_cashflow":case "chart_data":out={...ledger(data.rows,input),fxRates:data.fx??[]};break;
         case "transactions_search":{const pages=data.pages??[data.rows??[]];const page=input.page??0;if(!Number.isInteger(page)||page<0||page>=pages.length)return fail("invalid_page");out={rows:pages[page],nextPage:page+1<pages.length?page+1:null};break;}
         case "finance_detail":out=(data.rows??[]).find(r=>r.id===input.id)??null;break;
         case "finance_scenario":{if(!/^-?\d{1,18}$/.test(String(input.minor))||!(data.rows??[]).some(r=>r.id===input.id))return fail("invalid_override");out=ledger(data.rows.map(r=>r.id===input.id?{...r,minor:String(input.minor)}:r),input);break;}
