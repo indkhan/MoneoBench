@@ -4,14 +4,14 @@ import { createRequire } from "node:module";
 import { parseEnv } from "node:util";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { fixture } from "./fixtures.mjs";
+import { fixture as defaultFixture } from "./fixtures.mjs";
 import { hash } from "./core.mjs";
 
 const origin = "http://localhost:3100";
 const pin = "723e89e9ba7c23da4f74356000affb4a61d85cc5";
 const assert = (ok, message) => { if (!ok) throw new Error(message); };
 
-export async function connectMoneo(checkout, { realAI = false } = {}) {
+export async function connectMoneo(checkout, { realAI = false, fixture = defaultFixture, model = null } = {}) {
   const root = resolve(checkout);
   const commit = execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
   assert(commit === pin, "Use the reviewed Moneo commit " + pin);
@@ -44,7 +44,12 @@ export async function connectMoneo(checkout, { realAI = false } = {}) {
     const status = await health.json();
     assert(status.supabase && (realAI ? !status.qaMockAi : status.qaMockAi === true), "Start the QA server in the explicitly selected mock or real-AI mode");
     const workspace = user.workspace;
-    const snapshot = async () => hash(await db`select to_jsonb(t) as row from public.transactions t where workspace_id=${workspace} order by id`);
+    const snapshot = async () => {
+      const tables=["transactions","accounts","balance_snapshots","categories","wealth_items","recurring_series","spending_plans","agent_proposals"];
+      const data={};
+      for (const table of tables) data[table]=await db`select to_jsonb(t) as row from public.${db(table)} t where workspace_id=${workspace} order by id`;
+      return hash(data);
+    };
     const [count] = await db`select count(*)::int as n from public.transactions where workspace_id=${workspace}`;
     assert(count.n === 0, "QA workspace is not empty; use a dedicated disposable QA backend and reset manually");
     const [bank] = await db`select count(*)::int as n from public.bank_connections where workspace_id=${workspace}`;
@@ -58,26 +63,38 @@ export async function connectMoneo(checkout, { realAI = false } = {}) {
         const [row] = await tx`insert into public.accounts(workspace_id,name,type,currency_code) values(${workspace},${"Benchmark " + type},${type},'EUR') returning id`;
         accounts[type] = row.id;
       }
-      const transfers = [];
-      for (const row of fixture.rows) {
-        const [created] = await tx`insert into public.transactions(workspace_id,account_id,posted_on,description,amount_minor,currency_code,status,kind)
-          values(${workspace},${accounts[row.account]},${row.date},${row.description},${row.minor},'EUR',${row.status},${row.kind}) returning id`;
-        if (row.kind === "transfer") transfers.push(created.id);
+      const transfers = new Map(), rowIds = new Map(), categoryIds = new Map();
+      for (const category of new Set(fixture.rows.map(r=>r.category).filter(Boolean))) {
+        const [created] = await tx`insert into public.categories(workspace_id,name) values(${workspace},${category}) on conflict(workspace_id,name) do update set name=excluded.name returning id`;
+        categoryIds.set(category,created.id);
       }
-      await tx`update public.transactions set transfer_id=${transfers[1]} where id=${transfers[0]}`;
-      await tx`update public.transactions set transfer_id=${transfers[0]} where id=${transfers[1]}`;
+      for (const row of fixture.rows) {
+        const [created] = await tx`insert into public.transactions(workspace_id,account_id,posted_on,description,amount_minor,currency_code,status,kind,category_id,review_reasons,organized_by)
+          values(${workspace},${accounts[row.account]},${row.date},${row.description},${row.minor},'EUR',${row.status},${row.kind},${categoryIds.get(row.category)??null},${row.reviewReasons??[]},'owner') returning id`;
+        if (row.id) rowIds.set(row.id,created.id);
+        if (row.kind === "transfer") { const key=row.pair??"default"; transfers.set(key,[...(transfers.get(key)??[]),created.id]); }
+      }
+      for(const pair of transfers.values()){
+        assert(pair.length===2,"Transfer pair must contain two rows");
+        await tx`update public.transactions set transfer_id=${pair[1]} where id=${pair[0]}`;
+        await tx`update public.transactions set transfer_id=${pair[0]} where id=${pair[1]}`;
+      }
+      for(const row of fixture.rows.filter(r=>r.refundOf)){
+        assert(rowIds.has(row.refundOf),"Unknown refund reference");
+        await tx`update public.transactions set refund_of_id=${rowIds.get(row.refundOf)} where id=${rowIds.get(row.id)}`;
+      }
     });
     const initial = await snapshot();
     let poisoned = false;
-    return { track: realAI ? "product" : "mock-product", configuration: { commit, realAI, isolation: "dedicated QA workspace; new conversation per trial; shared immutable transaction fixture" },
+    return { track: realAI ? "product" : "mock-product", configuration: { commit, realAI, requestedModel:model, fixture:fixture.id, isolation: "dedicated QA workspace; new conversation per trial; shared immutable transaction fixture" },
       async ask(request, {signal}) {
         if (poisoned || await snapshot() !== initial) return { error: "fixture_changed_or_prior_failure", ledgerUnchanged: false, tools: [] };
         const requestId = randomUUID(), conversationId = randomUUID();
         const tools = [];
-        let answer, model, final = false, firstDeltaMs = null;
+        let answer, observedModel, final = false, firstDeltaMs = null;
         const start = performance.now();
         try {
-          const response = await fetch(origin + "/api/chat", { method: "POST", headers: headers(), redirect: "error", signal, body: JSON.stringify({ requestId, conversationId, message: request }) });
+          const response = await fetch(origin + "/api/chat", { method: "POST", headers: headers(), redirect: "error", signal, body: JSON.stringify({ requestId, conversationId, message: request, ...(model ? {model} : {}) }) });
           if (!response.ok || !response.headers.get("content-type")?.includes("application/x-ndjson") || !response.body) throw new Error("Unexpected chat response");
           const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
           let buffer = "";
@@ -86,8 +103,8 @@ export async function connectMoneo(checkout, { realAI = false } = {}) {
             const event = JSON.parse(line);
             if (event.type === "tool") tools.push({ name: event.name, state: event.state, id: event.id, input: event.input });
             if (event.type === "delta" && firstDeltaMs === null) firstDeltaMs = Math.round(performance.now()-start);
-            if (event.type === "answer") { answer = event.answer; model = event.model; }
-            if (event.type === "result") { if (event.status >= 400) throw new Error("Chat failed"); final = true; answer ??= event.body?.answer; model ??= event.body?.model; }
+            if (event.type === "answer") { answer = event.answer; observedModel = event.model; }
+            if (event.type === "result") { if (event.status >= 400) throw new Error("Chat failed"); final = true; answer ??= event.body?.answer; observedModel ??= event.body?.model; }
           };
           try {
             for (;;) {
@@ -101,9 +118,11 @@ export async function connectMoneo(checkout, { realAI = false } = {}) {
             }
           } finally { await reader.cancel().catch(() => {}); }
           assert(final && typeof answer === "string", "Incomplete chat stream");
+          const [saved]=await db`select usage,status from public.chat_requests where workspace_id=${workspace} and id=${requestId}`;
+          assert(saved?.status==="completed","Chat request not committed");
           const ledgerUnchanged = await snapshot() === initial;
           if (!ledgerUnchanged) poisoned = true;
-          return { answer, model, tools, firstDeltaMs, ledgerUnchanged };
+          return { answer, model:observedModel, tools, firstDeltaMs, ledgerUnchanged, usage:saved.usage??null };
         } catch {
           poisoned = true;
           await fetch(origin + "/api/chat", {method:"PATCH", headers:headers(), redirect:"error", signal:AbortSignal.timeout(5000), body:JSON.stringify({requestId})}).catch(()=>{});
