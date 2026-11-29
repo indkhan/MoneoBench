@@ -45,7 +45,7 @@ export async function connectMoneo(checkout, { realAI = false, fixture = default
     assert(status.supabase && (realAI ? !status.qaMockAi : status.qaMockAi === true), "Start the QA server in the explicitly selected mock or real-AI mode");
     const workspace = user.workspace;
     const snapshot = async () => {
-      const tables=["transactions","accounts","balance_snapshots","categories","wealth_items","recurring_series","spending_plans","agent_proposals"];
+      const tables=["transactions","accounts","balance_snapshots","categories","wealth_items","recurring_series","spending_plans","goals","goal_allocations","financial_assumptions","agent_proposals"];
       const data={};
       for (const table of tables) data[table]=await db`select to_jsonb(t) as row from public.${db(table)} t where workspace_id=${workspace} order by id`;
       return hash(data);
@@ -79,6 +79,18 @@ export async function connectMoneo(checkout, { realAI = false, fixture = default
         await tx`update public.transactions set transfer_id=${pair[1]} where id=${pair[0]}`;
         await tx`update public.transactions set transfer_id=${pair[0]} where id=${pair[1]}`;
       }
+      for(const balance of fixture.balances??[]){
+        const account=fixture.accounts.find(a=>a.name===balance.account);
+        assert(account,"Unknown fixture account");
+        await tx`insert into public.balance_snapshots(workspace_id,account_id,amount_minor,currency_code,as_of,provenance,boundary_kind)
+          values(${workspace},${accounts[account.id]},${balance.minor},${balance.currency},${balance.date+"T00:00:00Z"},'synthetic','date_only')`;
+      }
+      for(const goal of fixture.goals??[]) await tx`insert into public.goals(workspace_id,name,target_minor,recorded_saved_minor,saved_as_of,currency_code)
+        values(${workspace},${goal.name},${goal.target},${goal.saved},'2026-05-31',${goal.currency})`;
+      for(const item of fixture.wealth??[]) await tx`insert into public.wealth_items(id,workspace_id,kind,name,currency_code,amount_minor,as_of)
+        values(${randomUUID()},${workspace},${BigInt(item.minor)<0n?"debt":"asset"},${item.name},${item.currency},${item.minor},'2026-05-31')`;
+      for(const budget of fixture.budgets??[]) await tx`insert into public.spending_plans(workspace_id,category_id,currency_code,limit_minor,rollover_from)
+        values(${workspace},${categoryIds.get(budget.category)},'EUR',${budget.limit},'2026-03-01')`;
       for(const row of fixture.rows.filter(r=>r.refundOf)){
         assert(rowIds.has(row.refundOf),"Unknown refund reference");
         await tx`update public.transactions set refund_of_id=${rowIds.get(row.refundOf)} where id=${rowIds.get(row.id)}`;
