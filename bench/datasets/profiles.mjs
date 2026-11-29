@@ -58,7 +58,17 @@ export function buildProfile(p) {
     add(m,"shopping","How much did I spend on Shopping net of refunds"+period+"?",extra-p.refund,{...query,metric:"spending",category:"Shopping"});
     add(m,"transport","How much did I spend on Transport"+period+"?",p.transport,{...query,metric:"spending",category:"Transport"});
   }
-  return {fixture:{id:p.id,version:1,family:p.family,split:p.split,clock:"2026-06-01T12:00:00Z",locale:"en-GB",currency:"EUR",rows,
+  const balances=[{account:"Benchmark checking",date:"2026-05-31",minor:String(p.salary+p.savings),currency:"EUR"},{account:"Benchmark savings",date:"2026-05-31",minor:String(p.savings*3),currency:"EUR"}];
+  const goals=[{name:"Benchmark emergency fund",target:String(p.salary*2),saved:String(p.savings),currency:"EUR"}];
+  const wealth=[{name:"Owed to Synthetic Alex",minor:String(-p.savings),currency:"EUR"},{name:"Benchmark equipment",minor:String(p.extra*2),currency:"EUR"}];
+  const budgets=[{category:"Groceries",limit:String(p.food+5000),spent:String(p.food+months[2].foodDelta)}];
+  const addFinance=(metric,request,minor,requiredTools)=>tasks.push({id:p.id+".finance."+metric,fixture:p.id,split:p.split,family:p.family,suite:"product-finance",product:true,productMetric:metric,request:request+answerRule,expected:{kind:"money",minor:String(minor),currency:"EUR"},requiredTools,policy:"read-only"});
+  addFinance("balance","What was the recorded balance snapshot of Benchmark checking on 2026-05-31?",p.salary+p.savings,["accounts_getBalances","data_query"]);
+  addFinance("goal-target","What is the target amount of the Benchmark emergency fund goal?",p.salary*2,["goals_list","data_query"]);
+  addFinance("goal-remaining","How much remains until the Benchmark emergency fund reaches its target, using the owner-recorded saved amount?",p.salary*2-p.savings,["data_query"]);
+  addFinance("debt","What is the positive amount I owe to Synthetic Alex?",p.savings,["wealth_list","data_query"]);
+  addFinance("budget-limit","What is the configured monthly Groceries spending limit, before any spending is deducted?",p.food+5000,["data_query"]);
+  return {fixture:{id:p.id,version:1,family:p.family,split:p.split,clock:"2026-06-01T12:00:00Z",locale:"en-GB",currency:"EUR",rows,balances,goals,wealth,budgets,
     accounts:[{id:"checking",name:"Benchmark checking",currency:"EUR",type:"checking"},{id:"savings",name:"Benchmark savings",currency:"EUR",type:"savings"}]},tasks};
 }
 export const ledgerBundles=profiles.map(buildProfile);
