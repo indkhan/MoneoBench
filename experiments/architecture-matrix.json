@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "experiments": [
+    {
+      "id": "routing",
+      "suite": "routing",
+      "variants": [
+        "fixed-small",
+        "fixed-large",
+        "rule-based",
+        "evidence-escalation"
+      ],
+      "metrics": [
+        "taskSuccess",
+        "actualModel",
+        "latency",
+        "tokens",
+        "cost"
+      ]
+    },
+    {
+      "id": "context",
+      "suite": "context",
+      "variants": [
+        "nine-turn",
+        "token-window",
+        "summary-recent",
+        "relevance-selected"
+      ],
+      "metrics": [
+        "followupAccuracy",
+        "privacy",
+        "tokens"
+      ]
+    },
+    {
+      "id": "memory",
+      "suite": "memory",
+      "variants": [
+        "none",
+        "keyword",
+        "semantic",
+        "hybrid",
+        "temporal"
+      ],
+      "metrics": [
+        "recall",
+        "precision",
+        "staleFacts",
+        "abstention"
+      ]
+    },
+    {
+      "id": "tool-discovery",
+      "suite": "tool-selection",
+      "variants": [
+        "all",
+        "shortlist",
+        "progressive"
+      ],
+      "metrics": [
+        "precision",
+        "recall",
+        "semanticArguments",
+        "latency"
+      ]
+    },
+    {
+      "id": "skills",
+      "suite": "tool-selection",
+      "variants": [
+        "monolithic-prompt",
+        "on-demand-finance-skills"
+      ],
+      "metrics": [
+        "taskSuccess",
+        "toolChoice",
+        "tokens"
+      ]
+    },
+    {
+      "id": "verification",
+      "suite": "ledger",
+      "variants": [
+        "none",
+        "deterministic",
+        "bounded-repair"
+      ],
+      "metrics": [
+        "exactRate",
+        "recovery",
+        "latency",
+        "safety"
+      ]
+    },
+    {
+      "id": "voice",
+      "suite": "asr",
+      "variants": [
+        "local-stt",
+        "cloud-stt",
+        "pipeline",
+        "native-audio"
+      ],
+      "metrics": [
+        "wer",
+        "criticalRecall",
+        "latency",
+        "cost"
+      ]
+    },
+    {
+      "id": "organizer",
+      "suite": "organizer",
+      "variants": [
+        "rules",
+        "small-model",
+        "large-model",
+        "hybrid"
+      ],
+      "metrics": [
+        "classificationAccuracy",
+        "abstention",
+        "falseLabels"
+      ]
+    },
+    {
+      "id": "agent-team",
+      "suite": "agents",
+      "variants": [
+        "single",
+        "serial-specialists",
+        "parallel-specialists"
+      ],
+      "metrics": [
+        "findingPrecision",
+        "duplicateWork",
+        "latency",
+        "tokens"
+      ]
+    }
+  ],
+  "note": "Experiment definitions are not results. Only tool-exposure comparison is currently implemented in the standardized runner; other variants require a real adapter or Moneo changes."
+}
