@@ -1,0 +1,64 @@
+name: Benchmark controls
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check bench/moneo.mjs
+      - run: node --check bench/run.mjs
+      - run: node --test bench/core.test.mjs
+      - run: node bench/run.mjs --agent oracle --repeats 3
+      - name: Reject incorrect control
+        run: |
+          set +e
+          node bench/run.mjs --agent wrong --repeats 3 --output results/wrong.json
+          status=$?
+          set -e
+          test "$status" -eq 1
+          node -e "const r=require('./results/wrong.json'); if(r.passRate!==0 || !r.complete) process.exit(1)"
+      - name: Expanded deterministic and component tests
+        run: node --test bench/sim/suite.test.mjs
+      - name: Export dataset and run expanded oracle
+        run: |
+          node bench/export-dataset.mjs
+          node bench/components/eval.mjs export
+          node bench/eval.mjs --agent oracle --repeats 2 --output results/expanded-oracle.json
+      - name: Reject expanded negative controls
+        run: |
+          set +e
+          node bench/eval.mjs --agent wrong --output results/expanded-wrong.json
+          status=$?
+          set -e
+          test "$status" -eq 1
+          node -e "const r=require('./results/expanded-wrong.json'); if(r.metrics.passRate!==0 || !r.metrics.complete) process.exit(1)"
+      - name: Exercise external-agent protocol and paired discovery experiment
+        run: |
+          node bench/eval.mjs --agent external --command node --arg bench/sim/example-agent.mjs --suite ledger --fixture student --output results/external-all.json
+          node bench/eval.mjs --agent external --command node --arg bench/sim/example-agent.mjs --suite ledger --fixture student --exposure discover --output results/external-discover.json
+          node bench/sim/compare.mjs results/external-all.json results/external-discover.json results/discovery-comparison.json
+      - name: Research-driven workflow, robustness and grader controls
+        run: |
+          node --test bench/advanced/advanced.test.mjs
+          node bench/advanced/cli.mjs workflows --output results/workflows.json
+          node bench/advanced/cli.mjs robustness --cases 24 --output results/robustness.json
+          node bench/advanced/cli.mjs opportunities --output results/opportunity-controls.json
+          node bench/advanced/cli.mjs opportunity-export --output results/opportunity-inputs.json
+          node bench/advanced/cli.mjs voice --output results/voice-controls.json
+          node bench/advanced/cli.mjs voice-export --output results/voice-inputs.json
+          node bench/advanced/cli.mjs stats --input results/expanded-oracle.json --output results/statistics.json
+          node bench/advanced/cli.mjs stats --baseline results/external-all.json --input results/external-discover.json --output results/paired-statistics.json
+      - name: Upload synthetic datasets and control reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-datasets-and-control-results
+          path: results/
