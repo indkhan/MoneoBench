@@ -6,7 +6,17 @@ export async function control(t,env,{wrong=false}={}){
  const json=x=>JSON.stringify(x);
  const total=xs=>xs.reduce((s,x)=>s+BigInt(x),0n);
  let answer,route;
- if(t.product)answer=money(read("finance_investigate",t.query)[t.query.metric]);
+ if(t.suite==="ledger"&&t.product)answer=money(read("finance_investigate",t.query)[t.query.metric]);
+ else if(t.productMetric){
+   switch(t.productMetric){
+   case "balance":answer=money(read("accounts_getBalances",{account:"Benchmark checking",date:"2026-05-31"})[0].minor);break;
+   case "goal-target":answer=money(read("goals_list")[0].target);break;
+   case "goal-remaining":{const g=read("data_query",{table:"goals"})[0];answer=money(BigInt(g.target)-BigInt(g.saved));break;}
+   case "debt":answer=money(-BigInt(read("wealth_list").find(r=>r.name.includes("Synthetic Alex")).minor));break;
+   case "budget-limit":answer=money(read("data_query",{table:"budgets"})[0].limit);break;
+   default:throw Error("Unknown product metric");
+   }
+ }
  else switch(t.id){
  case "accounts.list":answer=json({names:read("accounts_list").map(r=>r.name).sort()});break;
  case "accounts.balance":answer=money(read("accounts_getBalances",{account:"Bank",date:"2026-05-31"})[0].minor);break;
