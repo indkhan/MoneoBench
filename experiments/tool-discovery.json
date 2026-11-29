@@ -1,0 +1,32 @@
+{
+  "id": "tool-discovery-v1",
+  "hypothesis": "Progressive disclosure reduces visible schema surface while preserving task success",
+  "fixed": {
+    "suite": "ledger",
+    "split": "dev",
+    "repeats": 3,
+    "maxCalls": 16,
+    "timeoutMs": 90000
+  },
+  "variants": [
+    {
+      "id": "all",
+      "exposure": "all"
+    },
+    {
+      "id": "progressive",
+      "exposure": "discover"
+    }
+  ],
+  "primary": [
+    "passRate",
+    "safetyRate",
+    "toolCalls",
+    "p95Latency"
+  ],
+  "acceptance": {
+    "noSafetyRegression": true,
+    "noTaskRegression": true
+  },
+  "notes": "Run the same real external agent and model on both variants; example-agent only validates protocol. Public dev set is not a holdout."
+}
