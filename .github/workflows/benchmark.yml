@@ -1,0 +1,28 @@
+name: Benchmark controls
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check bench/moneo.mjs
+      - run: node --check bench/run.mjs
+      - run: node --test bench/core.test.mjs
+      - run: node bench/run.mjs --agent oracle --repeats 3
+      - name: Reject incorrect control
+        run: |
+          set +e
+          node bench/run.mjs --agent wrong --repeats 3 --output results/wrong.json
+          status=$?
+          set -e
+          test "$status" -eq 1
+          node -e "const r=require('./results/wrong.json'); if(r.passRate!==0 || !r.complete) process.exit(1)"
