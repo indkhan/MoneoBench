@@ -1,0 +1,760 @@
+{
+  "moneoCommit": "723e89e9ba7c23da4f74356000affb4a61d85cc5",
+  "source": "FEATURES.md",
+  "tools": [
+    {
+      "name": "card_preset",
+      "surface": "artifact builder",
+      "description": "Make or change a Home card from one of our preset shapes, when one fits exactly. config paths poi…",
+      "source": "lib/ai/artifact-agent.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "remove_card",
+      "surface": "artifact builder",
+      "description": "Delete one of this artifact's Home cards (it also leaves Home).",
+      "source": "lib/ai/artifact-agent.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "write_card",
+      "surface": "artifact builder",
+      "description": "Make or change a Home card with its own design: a designer model writes the card's React from you…",
+      "source": "lib/ai/artifact-agent.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "write_page",
+      "surface": "artifact builder",
+      "description": "Build or change the artifact's full interactive Page.",
+      "source": "lib/ai/artifact-agent.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "accounts_getBalances",
+      "surface": "chat",
+      "description": "Get dated balances, provenance and source coverage",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": true,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Run real product baseline and validate argument/evidence semantics"
+    },
+    {
+      "name": "accounts_list",
+      "surface": "chat",
+      "description": "List the user's accounts",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": true,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Run real product baseline and validate argument/evidence semantics"
+    },
+    {
+      "name": "agents_decide",
+      "surface": "chat",
+      "description": "The user asks to accept, approve, mark as seen/watched, or dismiss agent-team findings.",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "agents_findings",
+      "surface": "chat",
+      "description": "Read what the agent team found in its recent runs: open proposals (categorizations, recurring bil…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "analytics_cashflow",
+      "surface": "chat",
+      "description": "Exact accepted posted income/spending with source coverage.",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": true,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Run real product baseline and validate argument/evidence semantics"
+    },
+    {
+      "name": "app_help",
+      "surface": "chat",
+      "description": "How Moneo works: its pages, what each does, and what this chat can do.",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "balance_propose",
+      "surface": "chat",
+      "description": "The user states what an account holds now or held on a date (e.g. 'I have 115 euros in cash', 'my…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "call_replace_task",
+      "surface": "chat",
+      "description": "Only when the user explicitly drops their latest request from this call (\"…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "chart_data",
+      "surface": "chat",
+      "description": "Exact data for a chart: spending by category, merchant, month or day, income vs spending by month…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": true,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Run real product baseline and validate argument/evidence semantics"
+    },
+    {
+      "name": "data_query",
+      "surface": "chat",
+      "description": "",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": true,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Run real product baseline and validate argument/evidence semantics"
+    },
+    {
+      "name": "document_read",
+      "surface": "chat",
+      "description": "Reopen a file attached in this conversation by its id: a location range, or every place a word or…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "finance_detail",
+      "surface": "chat",
+      "description": "Read an owned canonical transaction with its effective split/fee components, or a recurring serie…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "finance_entities",
+      "surface": "chat",
+      "description": "Optional: list owned account, category and merchant names with ids, tags and events.",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "finance_investigate",
+      "surface": "chat",
+      "description": "Answer the actual chosen finance question deterministically: exact current/comparison dates, incl…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": true,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Run real product baseline and validate argument/evidence semantics"
+    },
+    {
+      "name": "finance_scenario",
+      "surface": "chat",
+      "description": "Compare the same investigation against at most 100 hypothetical effective-record amount/date/cate…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "forecast_evaluate",
+      "surface": "chat",
+      "description": "Deterministic account headroom and dated funding shortfalls with source coverage.",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "goals_list",
+      "surface": "chat",
+      "description": "List the user's goals",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": true,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Run real product baseline and validate argument/evidence semantics"
+    },
+    {
+      "name": "imports_status",
+      "surface": "chat",
+      "description": "Read recorded import workflow status and row counts.",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "investments_calculate",
+      "surface": "chat",
+      "description": "Execute JavaScript in an isolated local sandbox.",
+      "source": "lib/ai/investment-tools.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "investments_cancelOrder",
+      "surface": "chat",
+      "description": "The user asked to cancel an open Scalable order.",
+      "source": "lib/ai/investment-tools.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "investments_order",
+      "surface": "chat",
+      "description": "The user asked to buy or sell a security on Scalable.",
+      "source": "lib/ai/investment-tools.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "investments_portfolio",
+      "surface": "chat",
+      "description": "Live Scalable Capital portfolio: each position (shares, price, value, cost, gain in money and %),…",
+      "source": "lib/ai/investment-tools.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "investments_read",
+      "surface": "chat",
+      "description": "Call a discovered Scalable read operation with its documented arguments.",
+      "source": "lib/ai/investment-tools.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "investments_readTools",
+      "surface": "chat",
+      "description": "Discover Scalable's approved read operations, descriptions and input schemas.",
+      "source": "lib/ai/investment-tools.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "investments_security",
+      "surface": "chat",
+      "description": "Any security on Scalable, owned or not: search by name/ticker/ISIN, its live quote and moves, its…",
+      "source": "lib/ai/investment-tools.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "investments_transactions",
+      "surface": "chat",
+      "description": "Scalable buys, sells, deposits, withdrawals and dividends, newest first, with filters.",
+      "source": "lib/ai/investment-tools.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "investments_watchlist",
+      "surface": "chat",
+      "description": "The user's Scalable watchlist with live prices.",
+      "source": "lib/ai/investment-tools.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "iou_findRepayments",
+      "surface": "chat",
+      "description": "Check recent bank transactions for repayments of money the user lent to or borrowed from people,…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": true
+      },
+      "remaining": "Implement stateful simulator and native integration"
+    },
+    {
+      "name": "iou_propose",
+      "surface": "chat",
+      "description": "The user says they lent or gave money to a person, or borrowed or received money from one.",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "net_worth",
+      "surface": "chat",
+      "description": "The user's net worth, today or on any past date, from the same calculation as Home and Wealth: th…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "organize_propose",
+      "surface": "chat",
+      "description": "The user says what their payments to a payee are (a category and/or merchant that already exist).",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "organize_review",
+      "surface": "chat",
+      "description": "Read what the organizer (the AI that labels categories and merchants) has done: decisions lists r…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "plan_investigation",
+      "surface": "chat",
+      "description": "Optional: show the user 2-5 short steps you will take for a multi-part question, and up to 3 foll…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "recurring_list",
+      "surface": "chat",
+      "description": "List confirmed recurring payments and income (id, name, amount, direction, cadence, next date, ca…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "recurring_propose",
+      "surface": "chat",
+      "description": "The user wants to add a recurring payment or income (bill, subscription, rent, salary), change on…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": false
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "reviews_investigate",
+      "surface": "chat",
+      "description": "Investigate the selected query or an explicitly dated default review, with exact spending changes…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "reviews_start",
+      "surface": "chat",
+      "description": "Investigate the current user's finance question through a bounded, durable, cancelable review.",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "suggest_artifact",
+      "surface": "chat",
+      "description": "When the user asks for an interactive page, calculator, simulator, dashboard or what-if view, cal…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "transaction_propose",
+      "surface": "chat",
+      "description": "The user says they spent, paid, bought, earned or received money (or an attached receipt or invoi…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Implement and validate native product fixture/adapter"
+    },
+    {
+      "name": "transactions_previewCategory",
+      "surface": "chat",
+      "description": "Read-only impact preview for exact selected transaction UUIDs and an existing category UUID.",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": true
+      },
+      "remaining": "Implement stateful simulator and native integration"
+    },
+    {
+      "name": "transactions_search",
+      "surface": "chat",
+      "description": "Find transactions, newest first within each kind of match.",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": true,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Run real product baseline and validate argument/evidence semantics"
+    },
+    {
+      "name": "transactions_setCategory",
+      "surface": "chat",
+      "description": "Change only the category of a specific transaction, only when the current user explicitly asked f…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "wealth_list",
+      "surface": "chat",
+      "description": "List what the Wealth page holds: money the user lent to people and owes to people (by person), pl…",
+      "source": "app/api/chat/route.ts",
+      "coverage": {
+        "nativeCandidate": true,
+        "simulatorTool": true,
+        "componentSelection": true
+      },
+      "remaining": "Run real product baseline and validate argument/evidence semantics"
+    },
+    {
+      "name": "identity_history",
+      "surface": "organizer (internal)",
+      "description": "The owner's own labelled payments with the same payee as an item, newest first.",
+      "source": "lib/organize/organizer.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "owner_examples",
+      "surface": "organizer (internal)",
+      "description": "Payments the owner labelled with one category, to see what they put there.",
+      "source": "lib/organize/organizer.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    },
+    {
+      "name": "related_rows",
+      "surface": "organizer (internal)",
+      "description": "Other payments whose description shares words with an item's payee, labelled by the owner or not…",
+      "source": "lib/organize/organizer.ts",
+      "coverage": {
+        "nativeCandidate": false,
+        "simulatorTool": false,
+        "componentSelection": false
+      },
+      "remaining": "Design executable task and native verification"
+    }
+  ],
+  "voiceRoutes": [
+    [
+      "/api/voice/call",
+      "POST",
+      "app/api/voice/call/route.ts"
+    ],
+    [
+      "/api/voice/calls",
+      "POST",
+      "app/api/voice/calls/route.ts"
+    ],
+    [
+      "/api/voice/interim",
+      "POST",
+      "app/api/voice/interim/route.ts"
+    ],
+    [
+      "/api/voice/models",
+      "GET, POST",
+      "app/api/voice/models/route.ts"
+    ],
+    [
+      "/api/voice/models/folder",
+      "POST",
+      "app/api/voice/models/folder/route.ts"
+    ],
+    [
+      "/api/voice/models/try",
+      "POST",
+      "app/api/voice/models/try/route.ts"
+    ],
+    [
+      "/api/voice/openrouter-models",
+      "GET",
+      "app/api/voice/openrouter-models/route.ts"
+    ],
+    [
+      "/api/voice/sample",
+      "GET",
+      "app/api/voice/sample/route.ts"
+    ],
+    [
+      "/api/voice/session",
+      "POST",
+      "app/api/voice/session/route.ts"
+    ],
+    [
+      "/api/voice/transcribe",
+      "POST",
+      "app/api/voice/transcribe/route.ts"
+    ],
+    [
+      "/api/voice/usage",
+      "PATCH",
+      "app/api/voice/usage/route.ts"
+    ]
+  ],
+  "backgroundWork": [
+    [
+      "/api/cron/agent-backlog",
+      "app/api/cron/agent-backlog/route.ts",
+      ""
+    ],
+    [
+      "/api/cron/bank-sync",
+      "app/api/cron/bank-sync/route.ts",
+      ""
+    ],
+    [
+      "/api/cron/chat-titles",
+      "app/api/cron/chat-titles/route.ts",
+      ""
+    ],
+    [
+      "/api/cron/log-cleanup",
+      "app/api/cron/log-cleanup/route.ts",
+      ""
+    ],
+    [
+      "/api/cron/reviews",
+      "app/api/cron/reviews/route.ts",
+      ""
+    ],
+    [
+      "/api/cron/scalable-history",
+      "app/api/cron/scalable-history/route.ts",
+      ""
+    ],
+    [
+      "/api/cron/scalable-sync",
+      "app/api/cron/scalable-sync/route.ts",
+      ""
+    ],
+    [
+      "/api/cron/summaries",
+      "app/api/cron/summaries/route.ts",
+      ""
+    ],
+    [
+      "agentTeam",
+      "workflows/agent-team.ts",
+      "lib/ai/agent-dispatch.ts"
+    ],
+    [
+      "financialReview",
+      "workflows/financial-review.ts",
+      "lib/finance/start-review.ts"
+    ],
+    [
+      "importFile",
+      "workflows/import-file.ts",
+      "app/api/imports/[id]/control/route.ts`, `app/api/imports/confirm/route.ts"
+    ],
+    [
+      "retryFirstBankSync",
+      "workflows/bank-sync.ts",
+      "workflows/bank-sync.ts"
+    ],
+    [
+      "syncBankConnection",
+      "workflows/bank-sync.ts",
+      "lib/bank/start-sync.ts"
+    ]
+  ],
+  "pages": [
+    "/",
+    "/ai",
+    "/ai/actions/preview",
+    "/ai/activity",
+    "/ai/activity/[id]",
+    "/ai/agents",
+    "/ai/agents/[id]",
+    "/ai/artifacts",
+    "/ai/artifacts/[id]",
+    "/ai/artifacts/[id]/draft-card",
+    "/ai/evidence/[id]",
+    "/import",
+    "/import/[id]/review",
+    "/money/accounts",
+    "/money/investigations",
+    "/money/organization",
+    "/money/organize",
+    "/money/recurring",
+    "/money/transactions",
+    "/money/wealth",
+    "/notifications",
+    "/plan",
+    "/plan/currency",
+    "/plan/spending",
+    "/settings",
+    "/settings/diagnostics",
+    "/setup"
+  ],
+  "note": "Coverage is candidate/source mapping; not measured native task coverage. Simulator names resemble Moneo tools but their contracts are simplified."
+}
