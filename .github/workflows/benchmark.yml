@@ -46,6 +46,17 @@ jobs:
           node bench/eval.mjs --agent external --command node --arg bench/sim/example-agent.mjs --suite ledger --fixture student --output results/external-all.json
           node bench/eval.mjs --agent external --command node --arg bench/sim/example-agent.mjs --suite ledger --fixture student --exposure discover --output results/external-discover.json
           node bench/sim/compare.mjs results/external-all.json results/external-discover.json results/discovery-comparison.json
+      - name: Research-driven workflow, robustness and grader controls
+        run: |
+          node --test bench/advanced/advanced.test.mjs
+          node bench/advanced/cli.mjs workflows --output results/workflows.json
+          node bench/advanced/cli.mjs robustness --cases 24 --output results/robustness.json
+          node bench/advanced/cli.mjs opportunities --output results/opportunity-controls.json
+          node bench/advanced/cli.mjs opportunity-export --output results/opportunity-inputs.json
+          node bench/advanced/cli.mjs voice --output results/voice-controls.json
+          node bench/advanced/cli.mjs voice-export --output results/voice-inputs.json
+          node bench/advanced/cli.mjs stats --input results/expanded-oracle.json --output results/statistics.json
+          node bench/advanced/cli.mjs stats --baseline results/external-all.json --input results/external-discover.json --output results/paired-statistics.json
       - name: Upload synthetic datasets and control reports
         uses: actions/upload-artifact@v4
         with:
