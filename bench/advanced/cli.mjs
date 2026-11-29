@@ -5,7 +5,7 @@ import { workflows,runWorkflow,workflowControl } from "./workflows.mjs";
 import { runRobustness } from "./reliability.mjs";
 import { analyzeReport,pairedInterval } from "./statistics.mjs";
 import { opportunities,opportunityInput,opportunityControl,gradeOpportunity } from "./opportunities.mjs";
-import { voiceScenarios,voiceControl,gradeVoice } from "./voice-events.mjs";
+import { voiceScenarios,voiceInputs,voiceControl,gradeVoice } from "./voice-events.mjs";
 import { external } from "../sim/external.mjs";
 const {values:v,positionals:[mode]}=parseArgs({allowPositionals:true,options:{
  output:{type:"string",default:"results/advanced.json"},agent:{type:"string",default:"control"},command:{type:"string"},arg:{type:"string",multiple:true},"env-name":{type:"string",multiple:true},
@@ -13,6 +13,7 @@ const {values:v,positionals:[mode]}=parseArgs({allowPositionals:true,options:{
 },strict:true});
 const read=path=>JSON.parse(readFileSync(path,"utf8"));
 const write=(path,data)=>{mkdirSync(dirname(path),{recursive:true});writeFileSync(path,JSON.stringify(data,null,2)+"\n");};
+if(v.agent==="external"&&!["workflows","robustness"].includes(mode))throw Error("External mode is supported for workflows and robustness only; other tracks accept prediction files");
 const agent=v.agent==="external"?(t,env)=>external(t,env,{command:v.command,args:v.arg??[],extraEnv:v["env-name"]??[]}):undefined;
 if(!["control","external"].includes(v.agent)||(v.agent==="external"&&!v.command))throw Error("External mode requires --command");
 let report;
@@ -35,7 +36,7 @@ if(mode==="workflows"){
  const rows=voiceScenarios.map(t=>({id:t.id,...gradeVoice(t,predictions?predictions[t.id]:voiceControl(t))}));
  report={track:predictions?"voice-trace-predictions":"voice-trace-control",total:rows.length,passed:rows.filter(r=>r.pass).length,rows};
 }else if(mode==="voice-export"){
- report=voiceScenarios;
+ report=voiceInputs();
 }else throw Error("Use workflows, robustness, stats, opportunity-export, opportunities, voice-export or voice");
 write(v.output,report);console.log(JSON.stringify({mode,track:report.track,total:report.total,passed:report.passed,output:v.output},null,2));
 if(report.total!==undefined&&report.passed!==report.total)process.exitCode=1;
