@@ -4,6 +4,8 @@ An open benchmark for evaluating AI agents on real-world personal finance tasks.
 
 **Status: expanded executable development benchmark.** 230 agent scenarios, 51 component examples, eight synthetic profiles and 288 committed ledger postings. Includes a standardized tool simulator, external-agent protocol, source-reviewed Moneo product adapter, repeated-run evaluation and paired comparison. Real Moneo baseline and full integration validation are still pending. No measured leaderboard yet.
 
+**November 2026 research update:** eight multi-turn workflows, 144 default robustness trials, ten proactive-opportunity cases, six voice-event scenarios and cluster-aware statistics. See [research-to-implementation notes](docs/research-update-2026-11.md).
+
 Run with Node.js 22+: `node --test bench/core.test.mjs bench/sim/suite.test.mjs` and `node bench/eval.mjs --agent oracle`. Export synthetic JSON/CSV with `node bench/export-dataset.mjs`. See [expanded benchmark guide](docs/expanded-benchmark.md), [Moneo source coverage](docs/moneo-coverage.md), and [initial QA integration](docs/initial-runner.md).
 
 ## Goal
