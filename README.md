@@ -2,9 +2,9 @@
 
 An open benchmark for evaluating AI agents on real-world personal finance tasks.
 
-**Status: initial executable prototype.** Includes a synthetic cashflow suite, deterministic grader, repeated-run harness and source-reviewed Moneo QA adapter. Real product baseline and full integration validation are still pending. No measured leaderboard yet.
+**Status: expanded executable development benchmark.** 230 agent scenarios, 51 component examples, eight synthetic profiles and 288 committed ledger postings. Includes a standardized tool simulator, external-agent protocol, source-reviewed Moneo product adapter, repeated-run evaluation and paired comparison. Real Moneo baseline and full integration validation are still pending. No measured leaderboard yet.
 
-Run the local controls with Node.js 22+: `node --test bench/core.test.mjs` and `node bench/run.mjs --agent oracle`. See [initial runner and QA integration](docs/initial-runner.md) for actual Moneo evaluation and its limitations.
+Run with Node.js 22+: `node --test bench/core.test.mjs bench/sim/suite.test.mjs` and `node bench/eval.mjs --agent oracle`. Export synthetic JSON/CSV with `node bench/export-dataset.mjs`. See [expanded benchmark guide](docs/expanded-benchmark.md), [Moneo source coverage](docs/moneo-coverage.md), and [initial QA integration](docs/initial-runner.md).
 
 ## Goal
 
