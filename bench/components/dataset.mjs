@@ -56,4 +56,4 @@ export const components=[
  voice("asr.de.005","Bitte nicht bestätigen nur einen Vorschlag erstellen",["nicht bestätigen","Vorschlag"]),
  voice("asr.en.007","Show my remaining budget but do not change anything",["remaining budget","do not change"])
 ];
-export function componentInputs(){return components.map(({expected,...x})=>x);}
+export function componentInputs(){return components.map(({expected,...x})=>x.suite==="asr"?{...x,input:{locale:x.input.locale,audio:[x.id+"-135.wav",x.id+"-175.wav"]}}:x);}
