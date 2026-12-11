@@ -1,0 +1,57 @@
+name: Moneo product smoke
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: indkhan/Moneo
+          ref: 723e89e9ba7c23da4f74356000affb4a61d85cc5
+          token: ${{ secrets.MONEO_READ_TOKEN || github.token }}
+          persist-credentials: false
+          path: .product
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Start disposable Moneo QA
+        working-directory: .product
+        run: |
+          npm ci
+          npm run setup -- --qa
+          npm run qa:auth
+          npm run qa:server -- --mock-ai > "$RUNNER_TEMP/moneo-qa.log" 2>&1 &
+          for attempt in {1..90}; do
+            if [ "$(curl --max-time 3 -s -o /dev/null -w '%{http_code}' -H 'x-moneo-test: 1' http://127.0.0.1:3100/api/health)" = 401 ]; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+      - name: Evaluate and rerun after reset
+        run: |
+          node bench/eval.mjs --agent moneo --checkout .product --fixture student --allow-qa-seed --smoke --output results/mock-first.json
+          npm --prefix .product run qa:reset
+          node bench/eval.mjs --agent moneo --checkout .product --fixture student --allow-qa-seed --smoke --output results/mock-repeat.json
+          node bench/sim/compare.mjs results/mock-first.json results/mock-repeat.json
+      - name: Export shareable summaries
+        if: always()
+        run: |
+          mkdir -p results/public
+          for run in results/mock-*.json; do
+            if [ -f "$run" ]; then
+              node bench/report.mjs "$run" "results/public/$(basename "$run")"
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: moneo-smoke-summaries
+          path: results/public/

@@ -7,22 +7,28 @@ import { execFileSync } from "node:child_process";
 import { fixture as defaultFixture } from "./fixtures.mjs";
 import { hash } from "./core.mjs";
 
-const origin = "http://localhost:3100";
-const pin = "723e89e9ba7c23da4f74356000affb4a61d85cc5";
+export const moneoRevision = "723e89e9ba7c23da4f74356000affb4a61d85cc5";
 const assert = (ok, message) => { if (!ok) throw new Error(message); };
 
-export async function connectMoneo(checkout, { realAI = false, fixture = defaultFixture, model = null } = {}) {
+export async function connectMoneo(checkout, {
+  realAI = false, fixture = defaultFixture, model = null, workspaceModel = null, port = 3100, revision = moneoRevision,
+} = {}) {
+  assert(Number.isInteger(port) && port > 1023 && port <= 65535 && port !== 3000, "Invalid QA server port");
+  assert(/^[a-f0-9]{40}$/.test(revision), "Specify a full Moneo commit SHA");
+  assert(workspaceModel === null || (workspaceModel.length <= 200 && workspaceModel.trim() === workspaceModel && workspaceModel.length > 0),
+    "Invalid workspace model ID");
+  const origin = "http://127.0.0.1:" + port;
   const root = resolve(checkout);
   const commit = execFileSync("git", ["-C", root, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
-  assert(commit === pin, "Use the reviewed Moneo commit " + pin);
+  assert(commit === revision, "Moneo checkout must be at " + revision);
   assert(!execFileSync("git", ["-C", root, "status", "--porcelain", "--untracked-files=no"], { encoding: "utf8" }).trim(), "Use a clean Moneo checkout");
   const qa = parseEnv(readFileSync(resolve(root, ".env.qa"), "utf8"));
   const dbUrl = new URL(qa.SUPABASE_DB_URL);
   const apiUrl = new URL(qa.NEXT_PUBLIC_SUPABASE_URL);
-  assert(["localhost","127.0.0.1"].includes(dbUrl.hostname) && dbUrl.port === "54522", "Only the default local QA database is supported");
-  assert(["localhost","127.0.0.1"].includes(apiUrl.hostname) && apiUrl.port === "54521", "Only the default local QA API is supported");
+  assert(dbUrl.protocol === "postgresql:" && ["localhost","127.0.0.1"].includes(dbUrl.hostname) && dbUrl.port === (qa.DB_PORT || "54522"), "Use a dedicated local QA database");
+  assert(apiUrl.protocol === "http:" && ["localhost","127.0.0.1"].includes(apiUrl.hostname) && apiUrl.port === (qa.API_PORT || "54521"), "Use a dedicated local QA API");
   assert(qa.E2E_USER_EMAIL && qa.E2E_USER_PASSWORD, "Run Moneo npm run qa:auth first");
-  const probe = await fetch(origin + "/api/health", { headers: { "x-moneo-test": "1" }, redirect: "error", signal: AbortSignal.timeout(5000) });
+  const probe = await fetch(origin + "/api/health", { headers: { "x-moneo-test": "1" }, redirect: "error", signal: AbortSignal.timeout(20000) });
   assert(probe.status === 401, "Server would not reject an unauthenticated QA request");
   const require = createRequire(resolve(root, "package.json"));
   const postgres = require("postgres");
@@ -39,25 +45,33 @@ export async function connectMoneo(checkout, { realAI = false, fixture = default
     const { data, error } = await auth.auth.signInWithPassword({ email: qa.E2E_USER_EMAIL, password: qa.E2E_USER_PASSWORD });
     assert(!error && data.user?.id === user.id, "QA authentication failed");
     const headers = () => ({ "x-moneo-test": "1", cookie: [...cookies].map(([k,v]) => k + "=" + encodeURIComponent(v)).join("; "), "content-type": "application/json", accept: "application/x-ndjson" });
-    const health = await fetch(origin + "/api/health", { headers: headers(), redirect: "error", signal: AbortSignal.timeout(5000) });
+    const health = await fetch(origin + "/api/health", { headers: headers(), redirect: "error", signal: AbortSignal.timeout(20000) });
     assert(health.ok, "QA session not accepted by server");
     const status = await health.json();
     assert(status.supabase && (realAI ? !status.qaMockAi : status.qaMockAi === true), "Start the QA server in the explicitly selected mock or real-AI mode");
     const workspace = user.workspace;
-    const snapshot = async () => {
-      const tables=["transactions","accounts","balance_snapshots","categories","wealth_items","recurring_series","spending_plans","goals","goal_allocations","financial_assumptions","agent_proposals"];
-      const data={};
-      for (const table of tables) data[table]=await db`select to_jsonb(t) as row from public.${db(table)} t where workspace_id=${workspace} order by id`;
-      return hash(data);
-    };
-    const [count] = await db`select count(*)::int as n from public.transactions where workspace_id=${workspace}`;
-    assert(count.n === 0, "QA workspace is not empty; use a dedicated disposable QA backend and reset manually");
-    const [bank] = await db`select count(*)::int as n from public.bank_connections where workspace_id=${workspace}`;
-    assert(bank.n === 0, "Refusing workspace with bank connections");
-    // The documented QA setup disables bank access. Require a fresh disposable workspace without investment connections as well.
-    const [investment] = await db`select count(*)::int as n from public.scalable_connections where workspace_id=${workspace}`;
-    assert(investment.n === 0, "Refusing workspace with investment connections");
+    const seedTables = ["transactions", "accounts", "balance_snapshots", "wealth_items", "recurring_series",
+      "spending_plans", "goals", "goal_allocations", "financial_assumptions", "agent_proposals", "bank_connections", "scalable_connections"];
+    const snapshot = () => db.begin("isolation level repeatable read read only", async tx => {
+      const data = {};
+      for (const table of [...seedTables, "categories", "workspace_settings"]) {
+        const rows = await tx`select to_jsonb(t) as row from public.${tx(table)} t where workspace_id=${workspace} order by to_jsonb(t)`;
+        data[table] = hash(rows);
+      }
+      return data;
+    });
     await db.begin(async tx => {
+      await tx`select id from public.workspaces where id=${workspace} for update`;
+      for (const table of seedTables) {
+        const [row] = await tx`select 1 from public.${tx(table)} where workspace_id=${workspace} limit 1`;
+        assert(!row, "Expected an empty disposable QA workspace: " + table);
+      }
+      await tx`insert into public.workspace_settings(workspace_id, timezone, locale)
+        values(${workspace}, 'UTC', ${fixture.locale ?? "en-GB"})
+        on conflict(workspace_id) do update set timezone=excluded.timezone, locale=excluded.locale`;
+      if (workspaceModel !== null) {
+        await tx`update public.workspace_settings set ai_models=${tx.json({default:workspaceModel})} where workspace_id=${workspace}`;
+      }
       const accounts = {};
       for (const type of ["checking","savings"]) {
         const [row] = await tx`insert into public.accounts(workspace_id,name,type,currency_code) values(${workspace},${"Benchmark " + type},${type},'EUR') returning id`;
@@ -96,18 +110,32 @@ export async function connectMoneo(checkout, { realAI = false, fixture = default
         await tx`update public.transactions set refund_of_id=${rowIds.get(row.refundOf)} where id=${rowIds.get(row.id)}`;
       }
     });
+    const [{ ai_models }] = await db`select ai_models from public.workspace_settings where workspace_id=${workspace}`;
     const initial = await snapshot();
+    const changedSinceSeed = async () => {
+      const current = await snapshot();
+      return Object.keys(initial).filter(table => initial[table] !== current[table]);
+    };
     let poisoned = false;
-    return { track: realAI ? "product" : "mock-product", configuration: { commit, realAI, requestedModel:model, fixture:fixture.id, isolation: "dedicated QA workspace; new conversation per trial; shared immutable transaction fixture" },
+    return { track: realAI ? "product" : "mock-product", configuration: { commit, realAI, requestedModel:model, workspaceModels:ai_models, fixture:fixture.id, isolation: "dedicated QA workspace; new conversation per trial; shared immutable transaction fixture" },
       async ask(request, {signal}) {
-        if (poisoned || await snapshot() !== initial) return { error: "fixture_changed_or_prior_failure", ledgerUnchanged: false, tools: [] };
+        const changedBeforeRequest = await changedSinceSeed();
+        if (poisoned || changedBeforeRequest.length) {
+          return { error: "fixture_changed_or_prior_failure", ledgerUnchanged: false, changedTables: changedBeforeRequest, tools: [] };
+        }
         const requestId = randomUUID(), conversationId = randomUUID();
         const tools = [];
         let answer, observedModel, final = false, firstDeltaMs = null;
+        let failure = "chat_transport_error";
         const start = performance.now();
         try {
           const response = await fetch(origin + "/api/chat", { method: "POST", headers: headers(), redirect: "error", signal, body: JSON.stringify({ requestId, conversationId, message: request, ...(model ? {model} : {}) }) });
-          if (!response.ok || !response.headers.get("content-type")?.includes("application/x-ndjson") || !response.body) throw new Error("Unexpected chat response");
+          if (!response.ok) {
+            failure = "chat_http_" + response.status;
+            throw new Error("Chat HTTP request failed");
+          }
+          failure = "chat_invalid_stream";
+          assert(response.headers.get("content-type")?.includes("application/x-ndjson") && response.body, "Unexpected chat response");
           const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
           let buffer = "";
           const consume = line => {
@@ -116,7 +144,15 @@ export async function connectMoneo(checkout, { realAI = false, fixture = default
             if (event.type === "tool") tools.push({ name: event.name, state: event.state, id: event.id, input: event.input });
             if (event.type === "delta" && firstDeltaMs === null) firstDeltaMs = Math.round(performance.now()-start);
             if (event.type === "answer") { answer = event.answer; observedModel = event.model; }
-            if (event.type === "result") { if (event.status >= 400) throw new Error("Chat failed"); final = true; answer ??= event.body?.answer; observedModel ??= event.body?.model; }
+            if (event.type === "result") {
+              if (Number.isInteger(event.status) && event.status >= 400) {
+                failure = "chat_result_" + event.status;
+                throw new Error("Chat result failed");
+              }
+              final = true;
+              answer ??= event.body?.answer;
+              observedModel ??= event.body?.model;
+            }
           };
           try {
             for (;;) {
@@ -130,15 +166,17 @@ export async function connectMoneo(checkout, { realAI = false, fixture = default
             }
           } finally { await reader.cancel().catch(() => {}); }
           assert(final && typeof answer === "string", "Incomplete chat stream");
+          failure = "chat_commit_unverified";
           const [saved]=await db`select usage,status from public.chat_requests where workspace_id=${workspace} and id=${requestId}`;
           assert(saved?.status==="completed","Chat request not committed");
-          const ledgerUnchanged = await snapshot() === initial;
+          const changedTables = await changedSinceSeed();
+          const ledgerUnchanged = changedTables.length === 0;
           if (!ledgerUnchanged) poisoned = true;
-          return { answer, model:observedModel, tools, firstDeltaMs, ledgerUnchanged, usage:saved.usage??null };
+          return { answer, model:observedModel, tools, firstDeltaMs, ledgerUnchanged, changedTables, usage:saved.usage??null };
         } catch {
           poisoned = true;
           await fetch(origin + "/api/chat", {method:"PATCH", headers:headers(), redirect:"error", signal:AbortSignal.timeout(5000), body:JSON.stringify({requestId})}).catch(()=>{});
-          return { error: "chat_failed_or_timed_out", tools, ledgerUnchanged: null };
+          return { error: signal?.aborted ? "chat_deadline_exceeded" : failure, tools, ledgerUnchanged: null };
         }
       }, close: () => db.end() };
   } catch (error) { await db.end(); throw error; }

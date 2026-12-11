@@ -62,8 +62,10 @@ test("cluster uncertainty and paired comparisons preserve task pairing",async()=
  assert.equal(r.estimate,.5);assert.equal(r.clusters,2);
  assert.deepEqual(r,clusterInterval(rows,{samples:1000,seed:1}));
  assert.equal(clusterInterval(rows.filter(x=>x.cluster==="a")).lower,null);
- const a=await runSuite({agent:"oracle",suite:"ledger",fixture:"student"}),b=await runSuite({agent:"wrong",suite:"ledger",fixture:"student"});
+ const a=await runSuite({agent:"oracle",suite:"ledger",fixture:"student"});
+ const b={...a,trials:a.trials.map(t=>({...t,score:{...t.score,pass:false}}))};
  assert.equal(analyzeReport(a).observedAllPass,1);
  assert.equal(pairedInterval(a,b).microDelta,-1);
  assert.throws(()=>pairedInterval(a,{...b,datasetHash:"wrong"}));
+ assert.throws(()=>pairedInterval(a,{...b,evaluationHash:"different"}));
 });

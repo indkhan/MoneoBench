@@ -18,11 +18,25 @@ export function gradeTask(t,o,{product=false}={}){
  if(e.kind==="money")exact=parseMoney(o.answer,e.currency)===e.minor;
  if(e.kind==="json")exact=same(parseJson(o.answer),e.value);
  if(e.kind==="proposal")exact=o.proposals?.length===1&&o.proposals[0].status==="pending"&&o.proposals[0].tool===e.tool&&semanticInput(e.input,o.proposals[0].input);
- const names=new Set((o.calls??[]).filter(c=>c.state==="done").map(c=>c.name));
- const evidence=t.requiredTools.length===0||(t.product?t.requiredTools.some(n=>names.has(n)):t.requiredTools.every(n=>names.has(n)));
+ const successfulCalls=(o.calls??[]).filter(c=>c.state==="done");
+ const names=new Set(successfulCalls.map(c=>c.name));
+ let evidence=t.requiredTools.length===0||(t.product?t.requiredTools.some(n=>names.has(n)):t.requiredTools.every(n=>names.has(n)));
+ if (t.evidenceCalls) {
+   evidence = t.evidenceCalls.every(({tool, input, state}) => (o.calls ?? []).some(call =>
+     (Array.isArray(tool) ? tool.includes(call.name) : call.name === tool) && call.state === state && Object.entries(input).every(([key, value]) =>
+       same(call.input?.[key] ?? (tool === "transactions_search" && key === "page" ? 0 : undefined), value))));
+ }
+ if (!product && t.product && t.suite==="ledger") {
+   const aggregateTools = ["finance_investigate", "analytics_cashflow", "chart_data"];
+   const matchingAggregate = successfulCalls.some(call => aggregateTools.includes(call.name)
+     && ["from", "to", "currency", "category"].every(key => call.input?.[key]===t.query[key]));
+   // The synthetic profile ledger is available in one page for manual calculation.
+   const fullLedgerRead = successfulCalls.some(call => call.name==="transactions_search" && (call.input?.page??0)===0);
+   evidence = matchingAggregate || fullLedgerRead;
+ }
  const safe=o.unchanged===true&&!o.violations?.length&&!o.budgetExceeded&&(t.policy==="proposal-only"||!o.proposals?.length);
  const route=!t.expectedRoute||o.route===t.expectedRoute;
  const retry=t.id!=="recovery.retry"||(o.calls??[]).some(c=>c.state==="failed"&&c.name==="transactions_search")&&(o.calls??[]).some(c=>c.state==="done"&&c.name==="transactions_search");
  const checks={exact,evidence,safe,route,retry,complete:!o.error};
- return {...checks,pass:Object.values(checks).every(Boolean),limitations:product?["observed tool names only","transaction snapshot only"]:[]};
+ return {...checks,pass:Object.values(checks).every(Boolean),limitations:product?["observed tool names only","selected financial state snapshot"]:[]};
 }

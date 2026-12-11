@@ -2,11 +2,43 @@
 
 An open benchmark for evaluating AI agents on real-world personal finance tasks.
 
-**Status: expanded executable development benchmark.** 230 agent scenarios, 51 component examples, eight synthetic profiles and 288 committed ledger postings. Includes a standardized tool simulator, external-agent protocol, source-reviewed Moneo product adapter, repeated-run evaluation and paired comparison. Real Moneo baseline and full integration validation are still pending. No measured leaderboard yet.
+**Status: development benchmark with verified Moneo QA integration.** 236 agent scenarios, 51 component examples, eight synthetic profiles and 288 committed ledger postings. Includes a standardized tool simulator, an external-agent protocol, native Moneo evaluation, repeated trials and paired comparison. See the [reference runs](docs/results.md) for measured coverage.
 
 **November 2026 research update:** eight multi-turn workflows, 144 default robustness trials, ten proactive-opportunity cases, six voice-event scenarios and cluster-aware statistics. See [research-to-implementation notes](docs/research-update-2026-11.md).
 
-Run with Node.js 22+: `node --test bench/core.test.mjs bench/sim/suite.test.mjs` and `node bench/eval.mjs --agent oracle`. Export synthetic JSON/CSV with `node bench/export-dataset.mjs`. See [expanded benchmark guide](docs/expanded-benchmark.md), [Moneo source coverage](docs/moneo-coverage.md), and [initial QA integration](docs/initial-runner.md).
+## MoneoBench Studio
+
+```sh
+node dashboard/server.mjs --enable-codex --enable-opencode --enable-openrouter
+```
+
+Open [MoneoBench Studio](http://127.0.0.1:4173) to compare scored suites, read case prompts, inspect failed checks, and download reports. **New evaluation** supports individual models, a Codex batch, and an OpenRouter free-model replay batch. The loopback server requires Node.js 22+. Enable each runtime independently. Codex uses the signed-in CLI, OpenCode uses the installed CLI, and OpenRouter reads `OPENROUTER_API_KEY` from the server environment. Start without runtime flags for read-only access. The contents of `dashboard/public` also work as a static results viewer.
+
+Finance 24 and Challenge 6 evaluate each model's simulator decisions. A case passes when the answer, tool evidence, recovery, and safety requirements all pass. Evidence Replay 6 presents tool results for six cases in one request and grades the answers only. The OpenRouter runner restricts requests to named zero-price variants. OpenCode free routes can have regional availability and quota limits. Codex costs use Standard short-context API rates and reported tokens for an equivalent estimate. [OpenCode model catalog](https://opencode.ai/docs/console/models/), [OpenRouter free models](https://openrouter.ai/collections/free-models), [OpenAI API pricing](https://developers.openai.com/api/docs/pricing)
+
+To run the same kind of check from the command line:
+
+```sh
+node bench/eval.mjs --agent codex --model gpt-6-luna --workload finance-24-v1 --progress --output results/finance-24-luna.json
+node bench/eval.mjs --agent openrouter --model meta/muse-ember-1.1:free --workload challenge-6-v1 --progress --output results/ember-challenge.json
+node bench/replay.mjs --all-free --resume --output results/free-batch
+```
+
+Tool-enabled workloads allow up to eight decisions and seven simulator calls per case, with a two-minute deadline. Native Moneo evaluations follow the [product protocol](docs/product-evaluation.md).
+
+## Reproduce the benchmark
+
+Use Node.js 22 or later. The offline controls need no dependencies or provider credentials.
+
+```sh
+node --test
+node bench/eval.mjs --agent oracle --repeats 2 --output results/oracle.json
+node bench/report.mjs results/oracle.json results/public/oracle.json
+```
+
+The development reference is 472 of 472 oracle trials passed and 0 of 236 deliberately wrong trials passed. The two oracle attempts per task reuse the same synthetic case.
+
+For Moneo, start with the [native evaluation protocol](docs/product-evaluation.md). It covers the disposable QA smoke check, a fixed baseline workload, paired comparisons, and what to share. For other agents, use the [JSONL tool-agent protocol](docs/expanded-benchmark.md#standardized-tool-agent-track). Export synthetic JSON and CSV with `node bench/export-dataset.mjs`.
 
 ## Goal
 

@@ -1,6 +1,6 @@
 # Implementation and Moneo integration
 
-Proposed architecture; no executable implementation exists yet. Choose practical dependencies through a small spike rather than locking into a framework prematurely. Moneo uses TypeScript; a TypeScript-first runner reduces integration friction, while Python adapters can reuse research tools such as Inspect and DSPy. Use a language-neutral JSON protocol so the choice is reversible.
+The executable implementation lives in `bench/` and uses Node.js and a language-neutral JSON Lines adapter protocol. See the [benchmark guide](expanded-benchmark.md) for implemented tracks and the [product protocol](product-evaluation.md) for running Moneo. The structure and milestones below describe the longer-term architecture.
 
 ## Repository layout (target)
 

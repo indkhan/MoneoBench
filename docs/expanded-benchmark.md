@@ -2,7 +2,7 @@
 
 ## What exists
 
-- **230 agent tasks:** 184 native-product candidates generated from eight financial profiles (144 ledger and 40 account/goal/debt/budget tasks), plus 46 hand-authored simulator scenarios.
+- **236 agent tasks:** 184 native-product candidates generated from eight financial profiles (144 ledger and 40 account/goal/debt/budget tasks), 46 simulator scenarios, and six compound challenges.
 - **51 component examples:** tool selection, routing-policy labels, retrieval/context and English/German speech-recognition reference cases.
 - **288 synthetic postings**, committed as [CSV](../datasets/synthetic-ledger-v1.csv), with explicit transfer links, refund references, pending status and classification-review flags. The generator also produces balance snapshots, goals, debt/assets and budgets.
 - The 50-tool inventory, page map, voice routes and workflows are mapped to upstream Moneo's actual source in [coverage](moneo-coverage.md).
@@ -21,7 +21,7 @@ Filter with --suite, --split, or --fixture (e.g. student). A failed task exits n
 
 ## Standardized tool-agent track
 
-The evaluator implements simplified read-only tools, evidence reads, bounded calls, permission scopes, proposal-only actions, fault injection and progressive tool discovery. It gives each trial an independent environment; expected answers and internal fixture data are not sent to the agent. The agent must call tools and return an answer. Simulator scopes and schemas are a benchmark contract, not Moneo's exact production authorization or tool schemas.
+The evaluator implements simplified read-only tools, evidence reads, bounded calls, permission scopes, proposal-only actions, fault injection and progressive tool discovery. Each trial starts with an independent environment. The agent receives the task and tool descriptions with result conventions, such as ledger amounts in minor units. It must call tools and return an answer. The simulator defines its own scopes and schemas.
 
 To exercise the integration:
 
@@ -30,6 +30,13 @@ To exercise the integration:
     node bench/sim/compare.mjs results/all.json results/discover.json
 
 The bundled external agent is a small deterministic protocol example for ledger tasks only, not an LLM baseline.
+
+To try a locally installed tool-capable Ollama model, save `{"model":"YOUR_INSTALLED_TAG"}` in `results/ollama-config.json`, then run:
+
+    node bench/eval.mjs --agent external --command node --arg bench/agents/ollama.mjs --suite ledger --fixture student --config results/ollama-config.json --progress --output results/ollama.json
+    node bench/report.mjs results/ollama.json results/public/ollama.json
+
+The adapter connects to a running loopback Ollama server on port 11434 by default. Set `ollamaOrigin` in the config to use a different local port. Run Ollama with cloud access disabled for local-only inference. The adapter uses temperature zero and caps each inference response at `maxOutputTokens` (512 by default). You can set `contextLength` for a fixed context budget and `think` to request a particular reasoning mode. The report records the configured model and the model name and token counts reported by Ollama when available. This run measures the standardized simulator track.
 
 Use a trusted executable to integrate another actual agent/model. The process is started once per trial; communicate JSON lines over stdin/stdout, not via shell. The evaluator sends:
 
@@ -47,17 +54,17 @@ Agent finishes:
 
     {"type":"final","answer":"EUR 955.00","route":"small"}
 
-Use --config for experiment metadata, --env-name to explicitly pass required provider environment variables, and --arg to pass executable arguments. Never place secrets in experiment config or outputs. The subprocess is not a security sandbox; run only trusted adapters, isolated if necessary. Route is agent-reported unless an adapter instruments real execution. No actual tokens or cost are inferred for arbitrary external agents.
+Use --config for experiment metadata, --env-name to explicitly pass required provider environment variables, and --arg to pass executable arguments. Run trusted adapters with only the environment they need. The optional final-message fields `model` and `usage` carry agent-reported metadata. Usage fields are `input_tokens`, `output_tokens`, and `total_tokens`. Report these as adapter telemetry. Billing requires provider-side measurement.
 
 Compare runs only with identical task and environment hashes, track and budgets. The compare script reports paired successes, regressions, safety delta and p95 latency delta. Tool-discovery exposure is operational; other architecture variants in experiments/architecture-matrix.json require implementations/instrumentation.
 
 ## Native Moneo product track
 
-Use the pinned Moneo source and **dedicated disposable QA backend**; see [initial setup](initial-runner.md). After QA auth, start mock QA server on port 3100. Never run against the owner's app or data.
+Use the pinned Moneo source and a **dedicated disposable QA backend**. The [product protocol](product-evaluation.md) covers setup, mock verification, and comparison. Start the mock QA server on port 3100 after QA authentication.
 
-    node bench/eval.mjs --agent moneo --checkout ../Moneo --fixture student --allow-qa-seed --repeats 1 --output results/student-mock.json
+    node bench/eval.mjs --agent moneo --checkout ../Moneo --fixture student --allow-qa-seed --smoke --output results/student-mock.json
 
-This seeds one profile and targets its 23 native candidate tasks. For a subset, use --suite ledger or --suite product-finance. Reset the dedicated QA workspace before another profile or model. For real model inference, configure test-only provider and start QA with E2E_REAL_AI=1, then explicitly add --real-ai; --model selects a specific model when supported. Do not execute all eight profiles in a shared workspace. The adapter uses actual /api/chat, NDJSON events, reported usage, state snapshots and Moneo's separate QA credentials. It stops issuing requests after an error or state change. No real baseline has been produced. The snapshot covers selected financial tables and proposals, not every database row; tool-name success is a grounding proxy, not proof of evidence. The checked checkout SHA is recorded; independently ensure that QA server is serving that checkout.
+This seeds one profile and runs its 23 native tasks. For a subset, use `--suite ledger` or `--suite product-finance`. Reset the dedicated QA workspace before switching profile or model. The adapter uses Moneo's chat endpoint, streamed events, usage, state snapshots, and separate QA credentials. Check that the QA server is serving the recorded checkout. See the [reference runs](results.md) for measured coverage and scoring limitations.
 
 ## Component track
 

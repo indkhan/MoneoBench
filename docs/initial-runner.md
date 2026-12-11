@@ -8,7 +8,9 @@ This adds a small dependency-free Node 22 runner, not the full benchmark specifi
 
 The negative control intentionally exits 1. Neither control is a model result. The three public dev tasks use the same synthetic EUR ledger, hand-audited expectations, fixed May 2026 dates, integer minor units, and explicit exclusions. The strict response contract deliberately measures exact output, not natural-language quality. No holdout or leaderboard exists yet.
 
-## Real Moneo adapter (integration not yet verified)
+## Legacy three-task Moneo runner
+
+The [product evaluation protocol](product-evaluation.md) uses the expanded runner and documents the current integration. See [reference runs](results.md) for verified results.
 
 Reviewed source: [Moneo commit 723e89e](https://github.com/indkhan/Moneo/commit/723e89e9ba7c23da4f74356000affb4a61d85cc5). It reuses the actual POST /api/chat NDJSON contract, Moneo's QA authentication and existing finance tools, without copying production agent logic.
 
@@ -29,7 +31,7 @@ The mock product may fail financial questions; it validates plumbing, not qualit
 
     node bench/run.mjs --agent moneo --checkout ../Moneo --allow-qa-seed --real-ai --repeats 3 --output results/product.json
 
-The product report includes observed model IDs, tool names/arguments/states, first text delta, exact-answer score, observed successful finance tool use, unchanged transaction snapshot and latency. Tool observation is a weak grounding proxy, not proof of the answer's evidence. The transaction snapshot does not prove all financial state is unchanged. No token/cost/VRAM measurements are claimed. New conversation per trial is not a full workspace reset; shared fixture remains fixed. The runner stops issuing real requests after a failed or mutated fixture. Actual mock/real baseline must be run locally against the QA server before calling this integration validated.
+The legacy product report includes observed model IDs, tool events, time to first text delta, exact-answer grading, successful tool use, checked state, and latency. Each trial starts a new conversation in the same seeded workspace. The runner stops issuing requests after an error or state change.
 
 ## Source map and next experiments
 

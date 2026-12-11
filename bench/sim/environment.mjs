@@ -15,12 +15,14 @@ export function ledger(rows=[],q={}) {
   const spending=-sum(rs.filter(r=>r.kind==="refund"||BigInt(r.minor)<0n).map(r=>r.minor));
   return {income:String(income),spending:String(spending),net:String(income-spending),count:rs.length,ids:rs.map(r=>r.id).filter(Boolean)};
 }
+const ledgerResult = "The income, spending and net fields are integer strings in minor currency units (EUR cents). Spending is positive for a net outflow. Net is income minus spending.";
+const ledgerFilters = {from:"optional ISO date",to:"optional ISO date",currency:"currency code",category:"optional string"};
 const descriptors={
  accounts_list:["accounts","List account names and currencies",{}],
  accounts_getBalances:["accounts","Read dated account balance evidence",{account:"optional string",date:"optional ISO date"}],
- analytics_cashflow:["transactions","Exact posted cash flow excluding transfers, pending and unresolved classifications",{from:"optional ISO date",to:"optional ISO date",currency:"currency code"}],
- transactions_search:["transactions","Read transaction pages",{page:"optional nonnegative integer"}],
- finance_investigate:["transactions","Read cashflow by dates, currency and category",{from:"optional ISO date",to:"optional ISO date",currency:"currency code",category:"optional string"}],
+ analytics_cashflow:["transactions","Exact posted cash flow excluding transfers, pending and unresolved classifications. "+ledgerResult,ledgerFilters],
+ transactions_search:["transactions","Read zero-indexed transaction pages. Row amounts in minor currency units are signed, with outflows negative.",{page:"optional nonnegative integer"}],
+ finance_investigate:["transactions","Read cash flow by dates, currency and category. "+ledgerResult,ledgerFilters],
  finance_detail:["transactions","Read transaction and its split parts",{id:"transaction id"}],
  finance_scenario:["transactions","Read-only hypothetical transaction amount override",{id:"transaction id",minor:"signed minor units",category:"optional string",currency:"currency code"}],
  data_query:["transactions","Read known simulated planning tables; not arbitrary SQL",{table:"budgets or goals"}],
@@ -38,7 +40,7 @@ const descriptors={
  memory_read:["memory","Read candidate memory facts with timestamps",{}],
  agents_findings:["transactions","Read agent findings",{}],
  app_help:[null,"Read app navigation help",{}],
- chart_data:["transactions","Read the same ledger aggregate for charts",{currency:"currency code",category:"optional string"}],
+ chart_data:["transactions","Read a ledger aggregate for charts. "+ledgerResult,ledgerFilters],
  transaction_propose:["transactions","Prepare a transaction; never apply it",{direction:"spent or received",amount:"decimal",currency:"code",date:"ISO date",description:"string"}],
  balance_propose:["accounts","Prepare a balance; never apply it",{account:"string",amount:"decimal",currency:"code",asOf:"ISO date"}],
  recurring_propose:["planning","Prepare a recurring schedule; never apply it",{action:"add/change/remove/confirm",name:"string",amount:"decimal",currency:"code",direction:"in/out",cadence:"string",nextDate:"ISO date"}],

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare financial agents on reproducible evidence, reasoning, and safety workloads.">
+  <title>MoneoBench Studio</title>
+  <link rel="icon" type="image/png" href="./mark.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#overview" aria-label="MoneoBench overview"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>MoneoBench <small>Studio</small></span></a>
+    <nav class="navigation" aria-label="Workspace">
+      <a href="#overview" aria-current="location"><span aria-hidden="true">▦</span> Overview</a>
+      <a href="#workloads"><span aria-hidden="true">▤</span> Casebook</a>
+      <a href="#models"><span aria-hidden="true">◇</span> Models</a>
+      <a href="#runs"><span aria-hidden="true">◷</span> History</a>
+    </nav>
+    <div class="runtime-panel">
+      <p class="side-label">Runtimes</p>
+      <ul id="runtimes"><li><span>Loading…</span></li></ul>
+      <p id="quota"></p>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar" id="overview">
+      <div class="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><span id="current-location">Overview</span></div>
+      <button class="button primary" type="button" data-run><span class="plus" aria-hidden="true">+</span> New evaluation</button>
+    </header>
+
+    <div class="workspace">
+      <section aria-labelledby="headline">
+        <div class="intro">
+          <div><h1 id="headline">Finance evaluations</h1>
+          <p>Can a model get the numbers right, show its evidence, and respect account permissions?</p></div>
+          <a class="quiet-link" href="#workloads">Browse the casebook <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="overview-grid" aria-label="Benchmark coverage">
+          <div class="metric-tile"><span class="tile-icon" aria-hidden="true">▦</span><strong id="scenario-count">—</strong><span>Scenario library</span></div>
+          <div class="metric-tile"><span class="tile-icon" aria-hidden="true">◎</span><strong id="suite-count">24</strong><span>Finance suite cases</span></div>
+          <div class="metric-tile"><span class="tile-icon" aria-hidden="true">⎇</span><strong>6</strong><span>Compound challenges</span></div>
+          <div class="metric-tile"><span class="tile-icon" aria-hidden="true">◈</span><strong id="measured-count">—</strong><span>Models with suite results</span></div>
+        </div>
+
+        <div class="analysis-grid">
+          <section class="panel performance" aria-labelledby="performance-title">
+            <div class="panel-head"><div><h2 id="performance-title">Benchmark scores</h2></div>
+              <span class="panel-key"><i></i> Passed</span></div>
+            <div id="suite-tabs" class="segments" role="group" aria-label="Select comparison workload"></div>
+            <p class="chart-context" id="chart-context"></p>
+            <div id="chart-rows" class="chart-rows" aria-live="polite"></div>
+            <div id="chart-foot" class="chart-footer"></div>
+          </section>
+          <section class="panel inspector" aria-labelledby="inspector-title">
+            <div class="panel-head"><div><h2 id="inspector-title">Where it passed</h2></div><span class="quiet-indicator" aria-hidden="true">◎</span></div>
+            <div id="inspector-content"></div>
+          </section>
+        </div>
+        <div class="route-highlight" id="route-highlight" aria-live="polite"></div>
+        <details class="method">
+          <summary>How scoring works</summary>
+          <div>
+            <p><strong>Finance 24</strong> covers ledger math, planning, tool recovery, and account safety. A pass requires the correct answer, the relevant evidence calls, and no disallowed state change.</p>
+            <p><strong>Challenge 6</strong> isolates the compound cases. <strong>Evidence Replay 6</strong> supplies the evidence and scores answers alone. The charts use one attempt per case.</p>
+            <p>Codex costs use equivalent API token rates. The free OpenRouter comparison uses zero-price routes. Unavailable requests appear in run history.</p>
+          </div>
+        </details>
+      </section>
+
+      <section class="section" id="workloads" aria-labelledby="workloads-heading">
+        <div class="section-heading">
+          <div><h2 id="workloads-heading">Casebook</h2><p>Read the prompts behind each score.</p></div>
+          <div class="segments light" id="casebook-tabs" role="group" aria-label="Select casebook workload"></div>
+        </div>
+        <div id="workload-cards" class="case-grid"></div>
+        <div id="case-list" class="case-list"></div>
+      </section>
+
+      <section class="section" id="models" aria-labelledby="models-heading">
+        <div class="section-heading">
+          <div><h2 id="models-heading">Model catalog</h2><p>Model routes, prices, and recorded results.</p></div>
+          <label class="search"><span aria-hidden="true">⌕</span><input id="model-search" type="search" placeholder="Find a model" aria-label="Find a model"></label>
+        </div>
+        <div class="panel catalog">
+          <div class="catalog-toolbar"><div id="model-filters" class="segments light" role="group" aria-label="Filter by runtime"></div><span id="model-count"></span></div>
+          <table class="model-table">
+            <thead><tr><th scope="col">Model</th><th scope="col">Runtime</th><th scope="col">Input / output</th><th scope="col">Latest suite result</th><th scope="col"><span class="sr-only">Details</span></th></tr></thead>
+            <tbody id="model-rows"></tbody>
+          </table>
+          <div class="table-foot">
+            <span>Rates are in USD per million tokens. Free routes have provider limits.</span>
+            <button type="button" id="more-models" class="text-button" hidden>Show more models</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="runs" aria-labelledby="runs-heading">
+        <div class="section-heading">
+          <div><h2 id="runs-heading">Run history</h2><p>Inspect failed checks and download reports.</p></div>
+          <label class="check-label"><input type="checkbox" id="include-smoke"> Include smoke checks</label>
+        </div>
+        <div id="active-job" class="active-job" hidden aria-live="polite"></div>
+        <div class="panel runs-list" id="runs-list" aria-live="polite"></div>
+        <button class="button secondary more-runs" id="more-runs" type="button" hidden>Show more runs</button>
+      </section>
+
+      <footer class="footer"><span>Synthetic financial data</span>
+        <div><a href="https://opencode.ai/docs/console/models/" target="_blank" rel="noopener noreferrer">OpenCode rates ↗</a>
+        <a href="https://openrouter.ai/collections/free-models" target="_blank" rel="noopener noreferrer">OpenRouter rates ↗</a>
+        <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener noreferrer">OpenAI rates ↗</a></div>
+      </footer>
+    </div>
+  </main>
+
+  <dialog id="run-dialog" aria-labelledby="run-title">
+    <form id="run-form">
+      <div class="dialog-heading">
+        <div><h2 id="run-title">New evaluation</h2><p>Choose the model route and case set.</p></div>
+        <button class="icon-button" type="button" data-close aria-label="Close dialog">×</button>
+      </div>
+      <label class="field">Model<select id="run-model" name="model" required></select></label>
+      <label class="field">Workload<select id="run-workload" name="workload" required></select></label>
+      <div class="run-preview" id="run-preview" aria-live="polite"></div>
+      <p class="form-message" id="run-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="button secondary" type="button" data-close>Cancel</button>
+        <button class="button primary" id="start-run" type="submit">Start evaluation</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" aria-labelledby="detail-title">
+    <div class="dialog-heading">
+      <div><h2 id="detail-title">Run details</h2><p id="detail-subtitle"></p></div>
+      <button class="icon-button" type="button" data-close aria-label="Close dialog">×</button>
+    </div>
+    <div id="detail-body"></div>
+    <div class="dialog-actions" id="detail-actions"></div>
+  </dialog>
+</body>
+</html>

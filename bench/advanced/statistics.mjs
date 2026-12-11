@@ -1,3 +1,5 @@
+import { assertComparable } from "../sim/protocol.mjs";
+
 const avg=xs=>xs.reduce((a,b)=>a+b,0)/xs.length;
 const key=t=>t.task+"#"+t.attempt;
 export function rng(seed=20261129){let x=seed>>>0;return ()=>{x=(Math.imul(1664525,x)+1013904223)>>>0;return x/4294967296;};}
@@ -24,8 +26,7 @@ export function analyzeReport(report,options={}){
   repeats:report.configuration.repeats,failuresByCheck:failureCounts,notes:["Repeated attempts are dependent within tasks; generated tasks share fixtures.","All/any-pass is observed at configured repeats, not a fitted pass@k probability.","Control intervals describe controls only."]};
 }
 export function pairedInterval(a,b,options={}){
- if(a.schema!==2||b.schema!==2||a.track!==b.track||a.datasetHash!==b.datasetHash||a.environmentHash!==b.environmentHash||!a.metrics?.complete||!b.metrics?.complete)throw Error("Incompatible reports");
- if(["repeats","timeoutMs","maxCalls"].some(k=>a.configuration[k]!==b.configuration[k]))throw Error("Execution budget mismatch");
+ assertComparable(a,b);
  const left=new Map(a.trials.map(t=>[key(t),t]));
  if(left.size!==a.trials.length||new Set(b.trials.map(key)).size!==left.size||b.trials.length!==left.size)throw Error("Duplicate or missing trials");
  const rows=b.trials.map(t=>{const p=left.get(key(t));if(!p||p.fixture!==t.fixture)throw Error("Unpaired trial");return {cluster:t.fixture??t.task,value:Number(t.score.pass)-Number(p.score.pass)};});

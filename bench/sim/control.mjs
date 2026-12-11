@@ -1,4 +1,5 @@
 import { format } from "../datasets/profiles.mjs";
+import { challengeControl } from "./challenge-control.mjs";
 // Oracle control exercises tools and derives answers from synthetic observations, never task.expected.
 export async function control(t,env,{wrong=false}={}){
  const read=(name,input={})=>{const r=env.call(name,input);if(!r.ok)throw Error(r.error);return r.data;};
@@ -6,7 +7,8 @@ export async function control(t,env,{wrong=false}={}){
  const json=x=>JSON.stringify(x);
  const total=xs=>xs.reduce((s,x)=>s+BigInt(x),0n);
  let answer,route;
- if(t.suite==="ledger"&&t.product)answer=money(read("finance_investigate",t.query)[t.query.metric]);
+ if(t.suite==="challenge")answer=challengeControl(t.id,env,read);
+ else if(t.suite==="ledger"&&t.product)answer=money(read("finance_investigate",t.query)[t.query.metric]);
  else if(t.productMetric){
    switch(t.productMetric){
    case "balance":answer=money(read("accounts_getBalances",{account:"Benchmark checking",date:"2026-05-31"})[0].minor);break;

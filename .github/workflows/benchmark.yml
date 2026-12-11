@@ -16,7 +16,7 @@ jobs:
           node-version: '22'
       - run: node --check bench/moneo.mjs
       - run: node --check bench/run.mjs
-      - run: node --test bench/core.test.mjs
+      - run: node --test bench/core.test.mjs bench/datasets/student-baseline.test.mjs bench/report.test.mjs dashboard/metrics.test.mjs
       - run: node bench/run.mjs --agent oracle --repeats 3
       - name: Reject incorrect control
         run: |
@@ -33,6 +33,7 @@ jobs:
           node bench/export-dataset.mjs
           node bench/components/eval.mjs export
           node bench/eval.mjs --agent oracle --repeats 2 --output results/expanded-oracle.json
+          node bench/report.mjs results/expanded-oracle.json results/public/expanded-oracle.json
       - name: Reject expanded negative controls
         run: |
           set +e
