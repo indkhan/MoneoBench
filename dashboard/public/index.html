@@ -17,7 +17,7 @@
     <div class="wrap topbar-in">
       <a class="brand" href="#top"><img src="./mark.png" width="26" height="26" alt=""><span>MoneoBench <b>v2</b></span></a>
       <nav class="nav" aria-label="Sections">
-        <a href="#leaderboard">Leaderboard</a>
+        <a href="#leaderboard">Results</a>
         <a href="#capabilities">Capabilities</a>
         <a href="#ablations">Ablations</a>
         <a href="#pricing">Pricing</a>
@@ -40,39 +40,104 @@
       <div class="callout" id="callout" hidden></div>
     </section>
 
-    <section class="wrap section first" id="leaderboard" aria-labelledby="stage-title">
-      <div class="controls">
-        <div class="suites">
-          <div class="seg" id="suite-tabs" role="group" aria-label="v2 benchmark suite"></div>
-          <label class="legacy" id="legacy-wrap"><span class="sr">Legacy v1 suites</span><select id="legacy"></select></label>
-        </div>
-        <div class="seg quiet" id="harness-tabs" role="group" aria-label="Harness"></div>
-      </div>
-
-      <div class="views" id="view-tabs" role="tablist" aria-label="Measure"></div>
-
-      <div class="stage" id="stage" role="tabpanel" tabindex="-1">
-        <div class="stage-head">
-          <div>
-            <h2 id="stage-title">Loading results…</h2>
-            <p id="stage-note"></p>
+    <div id="scope">
+      <div class="scopebar" id="scopebar">
+        <div class="wrap scopebar-in">
+          <div class="scope-suites">
+            <div class="seg suites" id="suite-tabs" role="group" aria-label="Benchmark suite"></div>
+            <label class="legacy" id="legacy-wrap"><span class="sr">More suites</span><select id="legacy"></select></label>
           </div>
-          <div id="stage-side"></div>
+          <div class="scope-filters">
+            <div class="seg quiet" id="harness-tabs" role="group" aria-label="Mode"></div>
+            <label class="legacy" id="runner-wrap"><span class="sr">Runner</span><select id="runner"></select></label>
+          </div>
+          <nav class="jumps" id="jumps" aria-label="Jump to a measure">
+            <a href="#sec-score">Score</a><a href="#sec-cost">Cost</a><a href="#sec-tokens">Tokens</a><a href="#sec-time">Time</a><a href="#sec-frontier">Frontier</a>
+          </nav>
         </div>
-        <div id="stage-info"></div>
-        <div id="chart"></div>
-        <div id="stage-foot"></div>
       </div>
 
-      <details class="fold" id="numbers">
-        <summary>All numbers for this suite</summary>
-        <div class="scroll" id="numbers-table" tabindex="0" role="region" aria-label="All numbers for this suite"></div>
-      </details>
-      <details class="fold">
-        <summary>How scoring works</summary>
-        <div class="prose" id="method"></div>
-      </details>
-    </section>
+      <section class="wrap" id="leaderboard" aria-labelledby="suite-title">
+        <div class="suite-head">
+          <h2 id="suite-title">Results</h2>
+          <p class="suite-desc" id="suite-desc"></p>
+          <p class="suite-strip" id="suite-strip" aria-live="polite"></p>
+          <p class="suite-key" id="suite-key"></p>
+        </div>
+
+        <section class="band" id="sec-score" aria-labelledby="score-title">
+          <div class="band-head">
+            <div>
+              <p class="kicker"><b>01 · ACCURACY</b> Score and grade</p>
+              <h3 id="score-title">Loading results…</h3>
+              <p class="band-note" id="score-note"></p>
+            </div>
+            <div class="band-side" id="score-side"></div>
+          </div>
+          <div id="score-chart"></div>
+          <div id="score-foot"></div>
+        </section>
+        <section class="band" id="sec-cost" aria-labelledby="cost-title">
+          <div class="band-head">
+            <div>
+              <p class="kicker"><b>02 · ECONOMICS</b> Cost per task</p>
+              <h3 id="cost-title">Loading results…</h3>
+              <p class="band-note" id="cost-note"></p>
+            </div>
+            <div class="band-side" id="cost-side"></div>
+          </div>
+          <div id="cost-chart"></div>
+          <div id="cost-foot"></div>
+        </section>
+        <section class="band" id="sec-tokens" aria-labelledby="tokens-title">
+          <div class="band-head">
+            <div>
+              <p class="kicker"><b>03 · TOKEN EFFICIENCY</b> Tokens per task</p>
+              <h3 id="tokens-title">Loading results…</h3>
+              <p class="band-note" id="tokens-note"></p>
+            </div>
+            <div class="band-side" id="tokens-side"></div>
+          </div>
+          <div id="tokens-chart"></div>
+          <div id="tokens-foot"></div>
+        </section>
+        <section class="band" id="sec-time" aria-labelledby="time-title">
+          <div class="band-head">
+            <div>
+              <p class="kicker"><b>04 · LATENCY</b> Time per task</p>
+              <h3 id="time-title">Loading results…</h3>
+              <p class="band-note" id="time-note"></p>
+            </div>
+            <div class="band-side" id="time-side"></div>
+          </div>
+          <div id="time-chart"></div>
+          <div id="time-foot"></div>
+        </section>
+        <section class="band" id="sec-frontier" aria-labelledby="frontier-title">
+          <div class="band-head">
+            <div>
+              <p class="kicker"><b>05 · EFFICIENCY FRONTIER</b> Score against cost, tokens or time</p>
+              <h3 id="frontier-title">Loading results…</h3>
+              <p class="band-note" id="frontier-note"></p>
+            </div>
+            <div class="band-side" id="frontier-side"></div>
+          </div>
+          <div id="frontier-chart"></div>
+          <div class="plot" id="plot"></div>
+          <div id="frontier-foot"></div>
+        </section>
+
+        <div class="folds">
+          <details class="fold" id="numbers">
+            <summary>All numbers for this suite</summary>
+            <div class="scroll" id="numbers-table" tabindex="0" role="region" aria-label="All numbers for this suite"></div>
+          </details>
+          <details class="fold">
+            <summary>How scoring works</summary>
+            <div class="prose" id="method"></div>
+          </details>
+        </div>
+      </section>
 
     <section class="wrap section" id="capabilities" aria-labelledby="cap-title">
       <div class="section-head">
@@ -92,6 +157,7 @@
         <div id="cmp-result" aria-live="polite"></div>
       </div>
     </section>
+    </div>
 
     <section class="wrap section" id="ablations" aria-labelledby="abl-title">
       <div class="section-head">
@@ -142,8 +208,11 @@
 
   <footer class="footer"><div class="wrap">
     <span>All accounts, people and transactions in MoneoBench are synthetic.</span>
+    <span id="footer-tests"></span>
     <span id="footer-date"></span>
   </div></footer>
+
+  <div class="tray" id="tray" role="region" aria-label="Pinned runs" hidden></div>
 
   <dialog class="sheet" id="report" aria-labelledby="report-title"><div class="sheet-body" id="report-body"></div></dialog>
 
@@ -155,9 +224,9 @@
       <label class="field">Model<select id="run-model" name="model" required></select></label>
       <label class="field">Suite<select id="run-workload" name="workload" required></select></label>
       <div class="field-row">
-        <label class="field">Harness<select id="run-harness" name="harness">
-          <option value="moneo">Moneo Native MCP</option>
-          <option value="react">ReAct JSON</option>
+        <label class="field">Harness (tool protocol)<select id="run-harness" name="harness">
+          <option value="moneo">Moneo MCP</option>
+          <option value="react">Turn-by-turn JSON loop (ReAct)</option>
           <option value="verify-repair">Verify and repair</option>
           <option value="plan-execute">Plan, then execute</option>
         </select></label>
