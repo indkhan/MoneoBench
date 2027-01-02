@@ -25,7 +25,7 @@ test("shareable report retains check outcomes without raw observations or config
     assert.equal(summary.metrics.passed, 0);
     assert.deepEqual(summary.selection.taskIds, ["student.2026-03.income"]);
     assert.deepEqual(summary.failedTrials, [
-      { task: "student.2026-03.income", attempt: 1, failedChecks: ["exact", "safe"] },
+      { task: "student.2026-03.income", attempt: 1, domain: "ledger-semantics", difficulty: "L1", failureCategory: "safety_violation", failedChecks: ["exact", "safe"] },
     ]);
     assert.equal(summary.evaluationHash, raw.evaluationHash);
     assert.doesNotMatch(text, /private-config|private-answer|private-tool-input/);

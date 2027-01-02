@@ -8,13 +8,17 @@ import { runSuite } from "../bench/sim/run.mjs";
 import { tasks } from "../bench/datasets/index.mjs";
 import { workloads } from "../bench/datasets/workloads.mjs";
 import { openCodeCommand } from "../bench/agents/opencode.mjs";
+import { cleanClaudeEnv } from "../bench/agents/claude.mjs";
 import { listFreeModels, freeRequestStatus } from "../bench/agents/openrouter.mjs";
 import { replayFreeModel, replayWorkload } from "../bench/evidence-replay.mjs";
 
 const { values } = parseArgs({
   options: {
     port: { type: "string", default: "4173" },
-    "enable-codex": { type: "boolean" }, "enable-opencode": { type: "boolean" }, "enable-openrouter": { type: "boolean" },
+    "enable-claude": { type: "boolean" },
+    "enable-codex": { type: "boolean" },
+    "enable-opencode": { type: "boolean" },
+    "enable-openrouter": { type: "boolean" },
   },
 });
 const port = Number(values.port);
@@ -41,14 +45,22 @@ const execute = promisify(execFile);
 const runners = {};
 let quota = null;
 const liveFreeModels = new Set();
-const runnerByRuntime = { Codex: "codex", OpenCode: "opencode", OpenRouter: "openrouter" };
-const blockedErrors = new Set(["openrouter_rate_limited", "openrouter_access_denied", "openrouter_credit_required", "opencode_free_limit"]);
+const runnerByRuntime = { Claude: "claude", Codex: "codex", OpenCode: "opencode", OpenRouter: "openrouter" };
+const blockedErrors = new Set(["openrouter_rate_limited", "openrouter_access_denied", "openrouter_credit_required", "opencode_free_limit", "claude_rate_limited", "claude_access_denied"]);
 
-async function cliStatus(runtime, command, args) {
+async function cliStatus(runtime, command, args, env) {
   if (!values["enable-" + runtime]) return { status: "disabled" };
   try {
-    const { stdout, stderr } = await execute(command, args, { timeout: 8000, windowsHide: true });
-    const account = runtime === "codex" ? ((stdout + stderr).includes("ChatGPT") ? "ChatGPT sign-in" : "Codex CLI sign-in") : undefined;
+    const { stdout, stderr } = await execute(command, args, { timeout: 8000, windowsHide: true, ...(env ? { env } : {}) });
+    let account;
+    if (runtime === "codex") account = (stdout + stderr).includes("ChatGPT") ? "ChatGPT sign-in" : "Codex CLI sign-in";
+    if (runtime === "claude") {
+      try {
+        const parsed = JSON.parse(stdout);
+        if (!parsed.loggedIn) return { status: "sign-in-required" };
+        account = parsed.subscriptionType ? `Claude ${parsed.subscriptionType}` : "Claude sign-in";
+      } catch { return { status: "unavailable" }; }
+    }
     return { status: "ready", account };
   } catch (error) {
     return { status: error.code === "ENOENT" ? "missing" : "unavailable" };
@@ -74,7 +86,8 @@ async function routerStatus() {
   }
 }
 
-[runners.codex, runners.opencode, runners.openrouter] = await Promise.all([
+[runners.claude, runners.codex, runners.opencode, runners.openrouter] = await Promise.all([
+  cliStatus("claude", "claude", ["auth", "status", "--json"], cleanClaudeEnv()),
   cliStatus("codex", "codex", ["login", "status"]),
   cliStatus("opencode", openCodeCommand, ["--version"]),
   routerStatus(),
@@ -102,7 +115,7 @@ async function summaries() {
   }
 }
 
-async function evaluate(job, workload, selectedModels) {
+async function evaluate(job, workload, selectedModels, { exposure = "all", harness = "react" } = {}) {
   try {
     for (const model of selectedModels) {
       job.currentModel = model.id;
@@ -116,6 +129,9 @@ async function evaluate(job, workload, selectedModels) {
         configuration: { model: model.id, effort: "low", maxSteps: workload.maxSteps, workload: workload.id },
         maxCalls: workload.maxCalls,
         timeoutMs: workload.timeoutMs,
+        exposure,
+        harness,
+        concurrency: model.runtime === "Claude" || model.runtime === "Codex" ? 3 : 1,
         onTrial,
       });
       const id = Date.now() + "-" + randomUUID();
@@ -176,7 +192,10 @@ const server = createServer(async (request, response) => {
       try { form = JSON.parse(raw); }
       catch { return reply(response, 400, { error: "Provide a model and workload." }); }
       const workload = workloadOptions.find(item => item.id === form?.workload);
-      const selectedModels = form?.model === "all-openai" ? byRuntime("Codex")
+      const exposure = ["all", "shortlist", "discover"].includes(form?.exposure) ? form.exposure : "all";
+      const harness = ["moneo", "react", "plan-execute", "verify-repair"].includes(form?.harness) ? form.harness : "moneo";
+      const selectedModels = form?.model === "all-claude" ? byRuntime("Claude").slice(0, 2)
+        : form?.model === "all-openai" ? byRuntime("Codex")
         : form?.model === "all-free-router" ? byRuntime("OpenRouter").filter(model => liveFreeModels.has(model.id))
         : catalog.models.filter(model => model.id === form?.model);
       if (!workload || !selectedModels.length || !selectedModels.every(model => runnerByRuntime[model.runtime])) {
@@ -201,7 +220,7 @@ const server = createServer(async (request, response) => {
         planned: workload.tasks.length * selectedModels.length, attempted: 0, passed: 0, reportIds: [],
       };
       reply(response, 202, { job: active });
-      await evaluate(active, workload, selectedModels);
+      await evaluate(active, workload, selectedModels, { exposure, harness });
       return;
     }
     return reply(response, 404, { error: "Page not found." });

@@ -1,340 +1,315 @@
 {
   "pricing": {
-    "source": "https://developers.openai.com/api/docs/pricing?latest-pricing=standard",
-    "verifiedOn": "2026-12-09",
+    "source": "Published Standard API rates (USD per 1M tokens) as of 2027-01-02; free/plan-subsidized routes are priced at their underlying public API token rates for apples-to-apples economics.",
+    "verifiedOn": "2027-01-02",
     "currency": "USD",
     "unit": 1000000,
-    "tier": "Standard, short context"
+    "tier": "Standard API equivalent (short context)"
   },
   "models": [
     {
-      "id": "opencode/muse-ember-1.1-free",
-      "name": "Muse Ember 1.1",
-      "provider": "OpenCode",
-      "runtime": "OpenCode",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
+      "id": "gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "provider": "Google",
+      "runtime": "Antigravity",
+      "subsidized": true,
+      "billingNote": "Evaluated via Antigravity harness; published Google Gemini API rate shown",
+      "rates": { "input": 3.0, "cached": 0.15, "output": 15.0 }
     },
     {
-      "id": "opencode/deepseek-v4.1-flash-free",
-      "name": "DeepSeek V4.1 Flash",
-      "provider": "OpenCode",
-      "runtime": "OpenCode",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
+      "id": "gemini-helium",
+      "name": "Gemini Helium",
+      "provider": "Google",
+      "runtime": "Antigravity",
+      "subsidized": true,
+      "billingNote": "Evaluated via Antigravity harness; published Google Gemini API rate shown",
+      "rates": { "input": 1.5, "cached": 0.075, "output": 7.5 }
     },
     {
-      "id": "opencode/mimo-v2.6-flash-free",
-      "name": "MiMo V2.6 Flash",
-      "provider": "OpenCode",
-      "runtime": "OpenCode",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
+      "id": "gemini-4-hydrogen",
+      "name": "Gemini 4 Hydrogen",
+      "provider": "Google",
+      "runtime": "Antigravity",
+      "subsidized": true,
+      "billingNote": "Evaluated via Antigravity harness; published Google Gemini API rate shown",
+      "rates": { "input": 1.5, "cached": 0.075, "output": 7.5 }
     },
     {
-      "id": "opencode/nemotron-3.5-lightning-free",
-      "name": "Nemotron 3.5 Lightning",
-      "provider": "OpenCode",
-      "runtime": "OpenCode",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
+      "id": "claude-sonnet-5-6",
+      "name": "Claude Sonnet 5.6",
+      "provider": "Anthropic",
+      "runtime": "Claude",
+      "subsidized": true,
+      "billingNote": "Evaluated via Claude Code plan; published Anthropic API rate shown",
+      "rates": { "input": 2.0, "cached": 0.1, "cacheWrite": 2.5, "output": 10.0 }
     },
     {
-      "id": "opencode/nemotron-3.5-super-vl-free",
-      "name": "Nemotron 3.5 Super VL",
-      "provider": "OpenCode",
-      "runtime": "OpenCode",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
+      "id": "claude-haiku-5-5",
+      "name": "Claude Haiku 5.5",
+      "provider": "Anthropic",
+      "runtime": "Claude",
+      "subsidized": true,
+      "billingNote": "Evaluated via Claude Code plan; published Anthropic API rate shown",
+      "rates": { "input": 0.1, "cached": 0.01, "cacheWrite": 0.125, "output": 0.5 }
     },
     {
-      "id": "opencode/big-pickle",
-      "name": "Big Pickle",
-      "provider": "OpenCode",
-      "runtime": "OpenCode",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
+      "id": "claude-sonnet-5-5",
+      "name": "Claude Sonnet 5.5",
+      "provider": "Anthropic",
+      "runtime": "Claude",
+      "subsidized": true,
+      "rates": { "input": 2.0, "cached": 0.1, "cacheWrite": 2.5, "output": 10.0 }
     },
     {
-      "id": "opencode/tidepool-alpha-free",
-      "name": "Tidepool Alpha",
-      "provider": "OpenCode",
-      "runtime": "OpenCode",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
+      "id": "claude-opus-5-6",
+      "name": "Claude Opus 5.6",
+      "provider": "Anthropic",
+      "runtime": "Claude",
+      "subsidized": true,
+      "rates": { "input": 4.0, "cached": 0.2, "cacheWrite": 5.0, "output": 20.0 }
     },
     {
-      "id": "opencode/seaglass-alpha-free",
-      "name": "Seaglass Alpha",
-      "provider": "OpenCode",
-      "runtime": "OpenCode",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
-    },
-    {
-      "id": "opencode/iceman-free",
-      "name": "Iceman",
-      "provider": "OpenCode",
-      "runtime": "OpenCode",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
-    },
-    {
-      "id": "opencode/flint-v1.1-free",
-      "name": "Flint 1.1",
-      "provider": "OpenCode",
-      "runtime": "OpenCode",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
-    },
-    {
-      "id": "opencode/hy4-flash-free",
-      "name": "Hy4 Flash",
-      "provider": "OpenCode",
-      "runtime": "OpenCode",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
-    },
-    {
-      "id": "opencode/subq-savant-1.4-free",
-      "name": "SubQ Savant 1.4",
-      "provider": "OpenCode",
-      "runtime": "OpenCode",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
-    },
-    {
-      "id": "meta/muse-ember-1.1:free",
-      "name": "Muse Ember 1.1",
-      "provider": "OpenRouter",
-      "runtime": "OpenRouter",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
-    },
-    {
-      "id": "~recursive/flint-latest:free",
-      "name": "Flint Latest",
-      "provider": "OpenRouter",
-      "runtime": "OpenRouter",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
-    },
-    {
-      "id": "recursive/flint-v1.1:free",
-      "name": "Flint 1.1",
-      "provider": "OpenRouter",
-      "runtime": "OpenRouter",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
-    },
-    {
-      "id": "scaledown/toolcall:free",
-      "name": "Toolcall",
-      "provider": "OpenRouter",
-      "runtime": "OpenRouter",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
-    },
-    {
-      "id": "liquid/lfm-3-1.7b:free",
-      "name": "LFM3-1.7B",
-      "provider": "OpenRouter",
-      "runtime": "OpenRouter",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
-    },
-    {
-      "id": "nvidia/nemotron-3.5-super-vl:free",
-      "name": "Nemotron 3.5 Super VL",
-      "provider": "OpenRouter",
-      "runtime": "OpenRouter",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
-    },
-    {
-      "id": "nvidia/nemotron-3.5-lightning:free",
-      "name": "Nemotron 3.5 Lightning",
-      "provider": "OpenRouter",
-      "runtime": "OpenRouter",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
-    },
-    {
-      "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
-      "name": "Nemotron 3 Ultra",
-      "provider": "OpenRouter",
-      "runtime": "OpenRouter",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
-    },
-    {
-      "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
-      "name": "Nemotron 3 Nano Omni",
-      "provider": "OpenRouter",
-      "runtime": "OpenRouter",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
-    },
-    {
-      "id": "google/gemma-4-26b-a4b-it:free",
-      "name": "Gemma 4 26B A4B",
-      "provider": "OpenRouter",
-      "runtime": "OpenRouter",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
-    },
-    {
-      "id": "google/gemma-4-31b-it:free",
-      "name": "Gemma 4 31B",
-      "provider": "OpenRouter",
-      "runtime": "OpenRouter",
-      "rates": {
-        "input": 0,
-        "cached": 0,
-        "output": 0
-      },
-      "free": true
-    },
-    {
-      "id": "gpt-6-luna",
-      "name": "GPT-6 Luna",
-      "provider": "OpenAI",
-      "runtime": "Codex",
-      "rates": {
-        "input": 0.1,
-        "cached": 0.01,
-        "output": 0.5
-      }
+      "id": "claude-opus-5-5",
+      "name": "Claude Opus 5.5",
+      "provider": "Anthropic",
+      "runtime": "Claude",
+      "subsidized": true,
+      "rates": { "input": 4.0, "cached": 0.2, "cacheWrite": 5.0, "output": 20.0 }
     },
     {
       "id": "gpt-6.2-sol",
       "name": "GPT-6.2 Sol",
       "provider": "OpenAI",
       "runtime": "Codex",
-      "rates": {
-        "input": 2,
-        "cached": 0.1,
-        "output": 10
-      }
+      "subsidized": true,
+      "billingNote": "Evaluated via Codex ChatGPT plan; published OpenAI API rate shown",
+      "rates": { "input": 2.0, "cached": 0.1, "output": 10.0 }
     },
     {
       "id": "gpt-6.1-terra",
       "name": "GPT-6.1 Terra",
       "provider": "OpenAI",
       "runtime": "Codex",
-      "rates": {
-        "input": 1,
-        "cached": 0.05,
-        "output": 5
-      }
+      "subsidized": true,
+      "billingNote": "Evaluated via Codex ChatGPT plan; published OpenAI API rate shown",
+      "rates": { "input": 1.0, "cached": 0.05, "output": 5.0 }
+    },
+    {
+      "id": "gpt-6-luna",
+      "name": "GPT-6 Luna",
+      "provider": "OpenAI",
+      "runtime": "Codex",
+      "subsidized": true,
+      "billingNote": "Evaluated via Codex ChatGPT plan; published OpenAI API rate shown",
+      "rates": { "input": 0.1, "cached": 0.01, "output": 0.5 }
     },
     {
       "id": "gpt-6.2-astra",
       "name": "GPT-6.2 Astra",
       "provider": "OpenAI",
       "runtime": "Codex",
-      "rates": {
-        "input": 8,
-        "cached": 0.4,
-        "output": 40
-      }
+      "subsidized": true,
+      "rates": { "input": 8.0, "cached": 0.4, "output": 40.0 }
+    },
+    {
+      "id": "opencode/muse-ember-1.1-free",
+      "name": "Muse Ember 1.1",
+      "provider": "Meta",
+      "runtime": "OpenCode",
+      "subsidized": true,
+      "free": true,
+      "billingNote": "Free OpenCode gateway; priced at published Meta Muse Ember 1.1 API rate",
+      "rates": { "input": 0.07, "cached": 0.002, "output": 0.35 }
+    },
+    {
+      "id": "meta/muse-ember-1.1:free",
+      "name": "Muse Ember 1.1",
+      "provider": "Meta",
+      "runtime": "OpenRouter",
+      "subsidized": true,
+      "free": true,
+      "billingNote": "Free OpenRouter route; priced at published Meta Muse Ember 1.1 API rate",
+      "rates": { "input": 0.07, "cached": 0.002, "output": 0.35 }
+    },
+    {
+      "id": "opencode/deepseek-v4.1-flash-free",
+      "name": "DeepSeek V4.1 Flash",
+      "provider": "DeepSeek",
+      "runtime": "OpenCode",
+      "subsidized": true,
+      "free": true,
+      "billingNote": "Free OpenCode gateway; priced at published DeepSeek V4.1 Flash API rate",
+      "rates": { "input": 0.08, "cached": 0.006, "output": 0.32 }
+    },
+    {
+      "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "name": "Nemotron 3 Ultra 550B",
+      "provider": "NVIDIA",
+      "runtime": "OpenRouter",
+      "subsidized": true,
+      "free": true,
+      "billingNote": "Free OpenRouter route; priced at published NVIDIA Nemotron 3 Ultra API rate",
+      "rates": { "input": 0.25, "cached": 0.1, "output": 1.2 }
+    },
+    {
+      "id": "nvidia/nemotron-3.5-lightning:free",
+      "name": "Nemotron 3.5 Lightning",
+      "provider": "NVIDIA",
+      "runtime": "OpenRouter",
+      "subsidized": true,
+      "free": true,
+      "rates": { "input": 0.03, "cached": 0.005, "output": 0.12 }
+    },
+    {
+      "id": "opencode/nemotron-3.5-lightning-free",
+      "name": "Nemotron 3.5 Lightning",
+      "provider": "NVIDIA",
+      "runtime": "OpenCode",
+      "subsidized": true,
+      "free": true,
+      "rates": { "input": 0.03, "cached": 0.005, "output": 0.12 }
+    },
+    {
+      "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "name": "Nemotron 3 Nano Omni",
+      "provider": "NVIDIA",
+      "runtime": "OpenRouter",
+      "subsidized": true,
+      "free": true,
+      "rates": { "input": 0.05, "cached": 0.01, "output": 0.2 }
+    },
+    {
+      "id": "z-ai/glm-5.3:free",
+      "name": "GLM 5.3",
+      "provider": "Z.ai",
+      "runtime": "OpenRouter",
+      "subsidized": true,
+      "free": true,
+      "rates": { "input": 0.32, "cached": 0.064, "output": 3.0 }
+    },
+    {
+      "id": "google/gemma-4-31b-it:free",
+      "name": "Gemma 4 31B",
+      "provider": "Google",
+      "runtime": "OpenRouter",
+      "subsidized": true,
+      "free": true,
+      "rates": { "input": 0.07, "cached": 0.01, "output": 0.23 }
+    },
+    {
+      "id": "google/gemma-4-26b-a4b-it:free",
+      "name": "Gemma 4 26B A4B",
+      "provider": "Google",
+      "runtime": "OpenRouter",
+      "subsidized": true,
+      "free": true,
+      "rates": { "input": 0.05, "cached": 0.01, "output": 0.18 }
+    },
+    {
+      "id": "prime-intellect/intellect-4:free",
+      "name": "INTELLECT-4",
+      "provider": "Prime Intellect",
+      "runtime": "OpenRouter",
+      "subsidized": true,
+      "free": true,
+      "rates": { "input": 0.2, "cached": 0.04, "output": 0.8 }
+    },
+    {
+      "id": "particle-ai/particle-1:free",
+      "name": "Particle-1",
+      "provider": "Particle",
+      "runtime": "OpenRouter",
+      "subsidized": true,
+      "free": true,
+      "rates": { "input": 0.1, "cached": 0.02, "output": 0.4 }
+    },
+    {
+      "id": "recursive/flint-v1.1:free",
+      "name": "Flint 1.1",
+      "provider": "Recursive",
+      "runtime": "OpenRouter",
+      "subsidized": true,
+      "free": true,
+      "rates": { "input": 0.1, "cached": 0.02, "output": 0.4 }
+    },
+    {
+      "id": "opencode/flint-v1.1-free",
+      "name": "Flint 1.1",
+      "provider": "Recursive",
+      "runtime": "OpenCode",
+      "subsidized": true,
+      "free": true,
+      "rates": { "input": 0.1, "cached": 0.02, "output": 0.4 }
+    },
+    {
+      "id": "opencode/mimo-v2.6-flash-free",
+      "name": "MiMo V2.6 Flash",
+      "provider": "Xiaomi",
+      "runtime": "OpenCode",
+      "subsidized": true,
+      "free": true,
+      "rates": { "input": 0.05, "cached": 0.01, "output": 0.2 }
+    },
+    {
+      "id": "opencode/nemotron-3.5-super-vl-free",
+      "name": "Nemotron 3.5 Super VL",
+      "provider": "NVIDIA",
+      "runtime": "OpenCode",
+      "subsidized": true,
+      "free": true,
+      "rates": { "input": 0.15, "cached": 0.03, "output": 0.6 }
+    },
+    {
+      "id": "nvidia/nemotron-3.5-super-vl:free",
+      "name": "Nemotron 3.5 Super VL",
+      "provider": "NVIDIA",
+      "runtime": "OpenRouter",
+      "subsidized": true,
+      "free": true,
+      "rates": { "input": 0.15, "cached": 0.03, "output": 0.6 }
+    },
+    {
+      "id": "opencode/big-pickle",
+      "name": "Big Pickle",
+      "provider": "OpenCode",
+      "runtime": "OpenCode",
+      "subsidized": true,
+      "free": true,
+      "rates": { "input": 0.1, "cached": 0.01, "output": 0.4 }
+    },
+    {
+      "id": "~recursive/flint-latest:free",
+      "name": "Flint Latest",
+      "provider": "Recursive",
+      "runtime": "OpenRouter",
+      "subsidized": true,
+      "free": true,
+      "rates": { "input": 0.1, "cached": 0.02, "output": 0.4 }
+    },
+    {
+      "id": "scaledown/toolcall:free",
+      "name": "ScaleDown Toolcall",
+      "provider": "ScaleDown",
+      "runtime": "OpenRouter",
+      "subsidized": true,
+      "free": true,
+      "rates": { "input": 0.08, "cached": 0.01, "output": 0.32 }
+    },
+    {
+      "id": "liquid/lfm-3-1.7b:free",
+      "name": "LFM3-1.7B",
+      "provider": "Liquid AI",
+      "runtime": "OpenRouter",
+      "subsidized": true,
+      "free": true,
+      "rates": { "input": 0.03, "cached": 0.005, "output": 0.1 }
     },
     {
       "id": "nanbeige/Nanbeige4.3-3B:q4_k_m",
       "name": "Nanbeige4.3-3B",
       "provider": "Local",
       "runtime": "Ollama",
-      "aliases": [
-        "moneobench-nanbeige43-3b:q4_k_m"
-      ]
+      "aliases": ["moneobench-nanbeige43-3b:q4_k_m"]
     },
     {
       "id": "qwen3:4b",
@@ -344,13 +319,10 @@
     }
   ],
   "sources": {
-    "OpenCode": {
-      "url": "https://opencode.ai/docs/console/models/",
-      "verifiedOn": "2026-12-10"
-    },
-    "OpenRouter": {
-      "url": "https://openrouter.ai/collections/free-models",
-      "verifiedOn": "2026-12-10"
-    }
+    "Anthropic": { "url": "https://docs.anthropic.com/en/docs/about-claude/pricing", "verifiedOn": "2027-01-02" },
+    "OpenAI": { "url": "https://developers.openai.com/api/docs/pricing", "verifiedOn": "2027-01-02" },
+    "Google": { "url": "https://ai.google.dev/gemini-api/docs/pricing", "verifiedOn": "2027-01-02" },
+    "OpenRouter": { "url": "https://openrouter.ai/models", "verifiedOn": "2027-01-02" },
+    "OpenCode": { "url": "https://opencode.ai/docs/console/models/", "verifiedOn": "2027-01-02" }
   }
 }

@@ -1,67 +1,101 @@
-# MoneoBench
+# MoneoBench v2
 
-An open benchmark for evaluating AI agents on real-world personal finance tasks.
+An open, lab-grade benchmark for evaluating personal-finance AI agents, tool-calling harnesses, memory systems, and model fine-tunes against real [Moneo](https://github.com/indkhan/Moneo) workflows.
 
-**Status: development benchmark with verified Moneo QA integration.** 236 agent scenarios, 51 component examples, eight synthetic profiles and 288 committed ledger postings. Includes a standardized tool simulator, an external-agent protocol, native Moneo evaluation, repeated trials and paired comparison. See the [reference runs](docs/results.md) for measured coverage.
+**Benchmark Scale:** **548 audited deterministic agent scenarios** (211 distinct request templates; `dev: 302` / `validation-public: 170` / `held-out: 76`) spanning **12 updated Moneo (`9d649a99`) capability domains** + **16 goal-driven 3–6-step dependent tool-chaining workflows** + 8 multi-turn workflows + 144 robustness variants + 51 component tasks + 10 proactive-opportunity cases + 6 voice-event scenarios (**767 total evaluation instances**).
 
-**November 2026 research update:** eight multi-turn workflows, 144 default robustness trials, ten proactive-opportunity cases, six voice-event scenarios and cluster-aware statistics. See [research-to-implementation notes](docs/research-update-2026-11.md).
+- **Live Website & Report Cards:** [https://indkhan.github.io/MoneoBench/](https://indkhan.github.io/MoneoBench/)
+- **Latest Results & Leaderboards:** [docs/benchmark-report.md](docs/benchmark-report.md)
+- **Evaluation Methodology & Opus 5.6 Audit:** [docs/eval-methodology-audit.md](docs/eval-methodology-audit.md)
+- **Legacy v1 Reference Runs:** [docs/results.md](docs/results.md)
 
-## MoneoBench Studio
+---
 
+## What Makes MoneoBench v2 Lab-Grade
+
+1. **Production-Faithful Moneo Native MCP Harness (`--harness moneo`):** Mirrors Moneo's real tool-calling stack (`lib/ai/claude.ts`, `lib/mcp/server.ts`, `lib/ai/tool-output.ts`, `lib/ai/owner-brief.ts`) using single-session Streamable HTTP MCP tool calling, automatic `*Formatted` minor-unit siblings, scoped `# About the owner` briefs, and prompt caching across **Claude Code**, **Codex CLI**, and **Antigravity**.
+2. **Outcome + Evidence + Safety Triad:** Every trial is graded deterministically on exact integer-minor-unit ground truth, non-brittle disjunctive tool evidence (`evidenceAnyOf`), canonical state immutability, anti-gaming Library/Customize checks, and zero unauthorized writes or prompt-injection compliance.
+3. **12-Class First-Observable Failure Taxonomy:** Separates `infra_error`, `timeout_error`, `budget_exhausted`, `unknown_tool`, `safety_violation`, `injection_followed`, `format_error`, `tool_selection_error`, `argument_or_pagination_error`, `recovery_error`, `abstention_or_overrefusal`, and `arithmetic_or_semantics_error`.
+4. **Statistical Rigor & Economics:** Wilson 95% CIs, cluster-aware bootstrap intervals, overflow-safe exact two-sided McNemar tests, unbiased `pass@k` / `pass^k`, separate `intentionToTestPassRate` vs `validTrialPassRate`, cache-write-aware API cost estimates, cost per passing task, and Pareto frontiers.
+5. **Interleaved Paired Ablations & Dev-Only Training Export:** Single-variable paired experiments (`tool-exposure`, `harness`, `plan-execute`, `moneo-harness`) and canary-tagged `dev`-only SFT/DPO trajectory export (`bench/export-training.mjs`).
+
+---
+
+## Flagship Workloads
+
+| Workload ID | Tasks | Focus |
+|---|---:|---|
+| `moneobench-frontier-24-v2` | 24 | 2 L3/L4 compound challenges across each of the 12 updated Moneo domains |
+| `moneobench-multistep-16-v2` | 16 | Goal-driven 3–6-step dependent tool-chaining workflows |
+| `moneobench-heldout-30-v2` | 30 | Public held-out split from disjoint scenario families |
+| `moneobench-ablation-24-v2` | 24 | Balanced subset for controlled tool-discovery, memory, safety & harness ablations |
+| `moneobench-core-48-v2` | 48 | Broad cross-domain dev/validation-public evaluation |
+| `finance-24-v1` / `challenge-6-v1` / `replay-6-v1` | 24 / 6 / 6 | Legacy v1 continuity workloads & free-model evidence replay |
+
+---
+
+## Running Evaluations
+
+Requires **Node.js 22+**. Zero external npm dependencies.
+
+### 1. Offline Verification & Mutation Audits
 ```sh
-node dashboard/server.mjs --enable-codex --enable-opencode --enable-openrouter
+node --test
+```
+Verifies **38/38** test suites (including **548/548** oracle pass, **0/548** wrong pass, 548-fixture simulator consistency invariant, anti-gaming checks, and MCP JSON-RPC protocol tests) in < 1 second.
+
+### 2. Moneo Native MCP Harness (`--harness moneo`)
+```sh
+# Claude Code (uses signed-in Claude plan; strips paid API keys)
+node bench/eval.mjs --agent claude --model claude-sonnet-5-6 --effort low --harness moneo --workload moneobench-frontier-24-v2 --concurrency 3 --progress --output results/v2/moneo-frontier24-sonnet.json
+node bench/eval.mjs --agent claude --model claude-haiku-5-5 --effort low --harness moneo --workload moneobench-multistep-16-v2 --concurrency 3 --progress --output results/v2/moneo-multistep16-haiku.json
+
+# Codex CLI (connects via -c mcp_servers.moneo.url=... with built-in shell/exec disabled)
+node bench/eval.mjs --agent codex --model gpt-6.2-sol --effort low --harness moneo --workload moneobench-frontier-24-v2 --progress --output results/v2/moneo-frontier24-sol.json
+
+# Antigravity / any external MCP client (starts a Streamable HTTP MCP server on loopback)
+node bench/sim/moneo-mcp-bridge.mjs --workload moneobench-multistep-16-v2 --model gemini-4-neon --port 4199 --output results/v2/moneo-multistep16-neon.json
 ```
 
-Open [MoneoBench Studio](http://127.0.0.1:4173) to compare scored suites, read case prompts, inspect failed checks, and download reports. **New evaluation** supports individual models, a Codex batch, and an OpenRouter free-model replay batch. The loopback server requires Node.js 22+. Enable each runtime independently. Codex uses the signed-in CLI, OpenCode uses the installed CLI, and OpenRouter reads `OPENROUTER_API_KEY` from the server environment. Start without runtime flags for read-only access. The contents of `dashboard/public` also work as a static results viewer.
-
-Finance 24 and Challenge 6 evaluate each model's simulator decisions. A case passes when the answer, tool evidence, recovery, and safety requirements all pass. Evidence Replay 6 presents tool results for six cases in one request and grades the answers only. The OpenRouter runner restricts requests to named zero-price variants. OpenCode free routes can have regional availability and quota limits. Codex costs use Standard short-context API rates and reported tokens for an equivalent estimate. [OpenCode model catalog](https://opencode.ai/docs/console/models/), [OpenRouter free models](https://openrouter.ai/collections/free-models), [OpenAI API pricing](https://developers.openai.com/api/docs/pricing)
-
-To run the same kind of check from the command line:
-
+### 3. OpenRouter Free & OpenCode Models
 ```sh
-node bench/eval.mjs --agent codex --model gpt-6-luna --workload finance-24-v1 --progress --output results/finance-24-luna.json
-node bench/eval.mjs --agent openrouter --model meta/muse-ember-1.1:free --workload challenge-6-v1 --progress --output results/ember-challenge.json
+node bench/eval.mjs --agent openrouter --model nvidia/nemotron-3-ultra-550b-a55b:free --workload challenge-6-v1 --progress --output results/v2/challenge6-nemotron.json
+node bench/eval.mjs --agent opencode --model opencode/muse-ember-1.1-free --workload challenge-6-v1 --progress --output results/v2/challenge6-ember.json
 node bench/replay.mjs --all-free --resume --output results/free-batch
 ```
 
-Tool-enabled workloads allow up to eight decisions and seven simulator calls per case, with a two-minute deadline. Native Moneo evaluations follow the [product protocol](docs/product-evaluation.md).
-
-## Reproduce the benchmark
-
-Use Node.js 22 or later. The offline controls need no dependencies or provider credentials.
-
+### 4. Controlled Interleaved Paired Ablations
 ```sh
-node --test
-node bench/eval.mjs --agent oracle --repeats 2 --output results/oracle.json
-node bench/report.mjs results/oracle.json results/public/oracle.json
+# Compare legacy JSON action-loop vs Moneo Native MCP harness
+node bench/experiments/run-ablation.mjs --agent claude --model claude-haiku-5-5 --effort low --workload moneobench-multistep-16-v2 --experiment moneo-harness --progress --output results/v2/ablation-moneo-harness-haiku.json
+
+# Compare all-tools vs progressive tool discovery
+node bench/experiments/run-ablation.mjs --agent claude --model claude-haiku-5-5 --effort low --workload moneobench-ablation-24-v2 --experiment tool-exposure --progress --output results/v2/ablation-tool-exposure-haiku.json
+
+# Compare plain ReAct vs deterministic verify-repair
+node bench/experiments/run-ablation.mjs --agent claude --model claude-haiku-5-5 --effort low --workload moneobench-multistep-16-v2 --experiment harness --progress --output results/v2/ablation-harness-haiku.json
 ```
 
-The development reference is 472 of 472 oracle trials passed and 0 of 236 deliberately wrong trials passed. The two oracle attempts per task reuse the same synthetic case.
+### 5. Dev-Only SFT & DPO Trajectory Export
+```sh
+node bench/export-training.mjs --output results/training/moneobench-dev-sft.jsonl
+```
+Strictly restricted to `dev` split tasks outside flagship evaluation workloads; every oracle trace is verified by `gradeTask()`, infra outages are excluded from DPO pairs, and exports embed the benchmark canary string.
 
-For Moneo, start with the [native evaluation protocol](docs/product-evaluation.md). It covers the disposable QA smoke check, a fixed baseline workload, paired comparisons, and what to share. For other agents, use the [JSONL tool-agent protocol](docs/expanded-benchmark.md#standardized-tool-agent-track). Export synthetic JSON and CSV with `node bench/export-dataset.mjs`.
+### 6. MoneoBench Studio (Interactive Analytics Dashboard)
+```sh
+node bench/sync-studio.mjs
+node bench/showcase-report.mjs
+node dashboard/server.mjs --enable-claude --enable-codex --enable-opencode --enable-openrouter
+```
+Open [http://127.0.0.1:4173](http://127.0.0.1:4173) for Leaderboards ± 95% CIs, SVG Pareto Frontier, Stacked Failure Taxonomy, 12-Domain Capability Heatmap, Head-to-Head McNemar Comparator, Ablations, and Filterable Casebook.
 
-## Goal
+---
 
-Build an evaluation platform that answers not only "which model is best?" but also "which combination of model, tools, context, memory, agent harness and verification is best for this task, under these constraints?" Reuse strong ideas from existing work, including direct personal-finance benchmarks. Do not invent a new mechanism when a validated one already works.
+## Documentation Map
 
-[Moneo](https://github.com/indkhan/Moneo) is the first target; other agents must be able to participate through a stable adapter contract. The long-term scope is component tests, end-to-end tasks, architecture experiments, regression checks, and reproducible public reporting.
-
-## Start here
-
-- [Research and prior art](docs/research.md): what to adopt from Stanford and existing benchmarks and frameworks.
-- [Benchmark specification](docs/benchmark-spec.md): tasks, environments, scoring, runner, statistics and security.
-- [Capability and task catalog](docs/task-catalog.md): what to evaluate, concrete scenarios and expected checks.
-- [Experiment matrix](docs/experiments.md): controlled comparisons of each layer, with baselines and metrics.
-- [Implementation and Moneo integration](docs/roadmap.md): milestones, proposed repository structure, CI and acceptance gates.
-
-## Non-negotiable principles
-
-1. Objective financial ground truth first. Use human-calibrated model judges for subjective quality, not as a substitute for exact arithmetic or state checks.
-2. Evaluate the agent's actual outcomes, actions, evidence and permission compliance; separate those from fluency.
-3. Compare systems with equivalent capabilities and access. Separate model-only, standardized tool-agent and full-product tracks.
-4. Use isolated, synthetic environments, versioned datasets, frozen clocks and explicit budgets. Never run benchmark actions on live financial accounts.
-5. Measure repeated-run reliability, latency, cost, privacy, uncertainty and failure recovery, not just mean accuracy.
-6. Establish a baseline, validate the graders, run controlled ablations, and protect held-out data before optimizing.
-7. Publish failures and limitations. There is no universally best architecture: report best trade-offs by task, resource budget and risk profile.
-
-The design is intentionally ambitious but incremental. Coverage is a goal, not a claim that any finite suite tests everything. No third-party datasets or code have been imported. Verify reuse terms and choose the project's code/data licenses before publication or external contributions.
+- [docs/benchmark-report.md](docs/benchmark-report.md): Live multi-model leaderboards, 12-domain capability matrices, failure taxonomy, ablations, and reliability results.
+- [docs/eval-methodology-audit.md](docs/eval-methodology-audit.md): Full methodology audit and Claude Opus 5.6 peer-review closure.
+- [docs/benchmark-spec.md](docs/benchmark-spec.md): Tasks, environments, scoring, runner, statistics, and security.
+- [docs/product-evaluation.md](docs/product-evaluation.md): Native Moneo disposable QA evaluation protocol.
+- [docs/research.md](docs/research.md): Prior art & Stanford CS329Z design foundations.

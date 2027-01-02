@@ -26,8 +26,8 @@ jobs:
           set -e
           test "$status" -eq 1
           node -e "const r=require('./results/wrong.json'); if(r.passRate!==0 || !r.complete) process.exit(1)"
-      - name: Expanded deterministic and component tests
-        run: node --test bench/sim/suite.test.mjs
+      - name: Expanded deterministic, grader mutation audit and component tests
+        run: node --test bench/sim/suite.test.mjs bench/sim/grader-audit.test.mjs
       - name: Export dataset and run expanded oracle
         run: |
           node bench/export-dataset.mjs
